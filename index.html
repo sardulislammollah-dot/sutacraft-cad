@@ -1,0 +1,4989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="description" content="SutaCraft CAD - Free offline-ready embroidery digitizing studio with real DST export, satin, tatami, run, sequin, lettering, TrueView 3D thread rendering, and keyboard+mouse support." />
+<meta name="theme-color" content="#14171d" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f59e0b'/%3E%3Cpath d='M16 6l8 8-12 12-6 2 2-6L16 6z' fill='none' stroke='%23111' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<title>SutaCraft CAD — Embroidery Digitizing Studio</title>
+<style>
+  :root {
+    --bg: #12151a;
+    --panel: #191d24;
+    --panel-2: #20252e;
+    --panel-hover: #282f3b;
+    --border: #2c3340;
+    --border-strong: #3d4656;
+    --text: #e8ecf2;
+    --text-muted: #93a0b4;
+    --text-dim: #667387;
+    --accent: #f59e0b;
+    --accent-hover: #fbbf24;
+    --accent-soft: rgba(245, 158, 11, 0.16);
+    --teal: #14b8a6;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --canvas-bg: #1c212b;
+    --ruler-bg: #161a21;
+    --ruler-tick: #4a5568;
+    --ruler-text: #8c9ab0;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    --radius: 6px;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Bengali", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.35;
+    user-select: none;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: 12px;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 5px;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  input[type="number"], input[type="text"], select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 6px;
+    color: var(--text);
+    min-width: 0;
+  }
+
+  input[type="number"]:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* App Shell */
+  .app {
+    display: grid;
+    grid-template-rows: 44px 1fr 38px 26px;
+    grid-template-columns: 50px 1fr 272px;
+    grid-template-areas:
+      "topbar topbar topbar"
+      "toolbar canvas inspector"
+      "palette palette palette"
+      "status status status";
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app.inspector-collapsed {
+    grid-template-columns: 50px 1fr 0px;
+  }
+
+  /* Top Command Bar */
+  .topbar {
+    grid-area: topbar;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .topbar::-webkit-scrollbar { display: none; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-right: 10px;
+    margin-right: 4px;
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    display: grid;
+    place-items: center;
+    color: #111;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .brand-name {
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 10px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+    display: block;
+    margin-top: -2px;
+  }
+
+  .tb-group {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding-right: 6px;
+    margin-right: 2px;
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .tb-group:last-child {
+    border-right: none;
+    margin-right: 0;
+    padding-right: 0;
+  }
+
+  .tb-btn {
+    height: 30px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    border: 1px solid transparent;
+    font-weight: 500;
+  }
+  .tb-btn:hover {
+    background: var(--panel-hover);
+    color: var(--text);
+  }
+  .tb-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+  .tb-btn.primary {
+    background: var(--accent);
+    color: #121418;
+    font-weight: 650;
+  }
+  .tb-btn.primary:hover {
+    background: var(--accent-hover);
+  }
+  .tb-btn.icon-only {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+  .tb-spacer { flex: 1; min-width: 6px; }
+
+  .tb-btn svg, .tool-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Left Tool Rail */
+  .toolbar {
+    grid-area: toolbar;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 4px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .toolbar::-webkit-scrollbar { display: none; }
+
+  .tool-sep {
+    width: 28px;
+    height: 1px;
+    background: var(--border);
+    margin: 3px 0;
+    flex-shrink: 0;
+  }
+
+  .tool-btn {
+    position: relative;
+    width: 38px;
+    height: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    color: var(--text-muted);
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .tool-btn:hover {
+    background: var(--panel-hover);
+    color: var(--text);
+  }
+  .tool-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .tool-btn .hk {
+    position: absolute;
+    bottom: 2px;
+    right: 3px;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    line-height: 1;
+  }
+  .tool-btn.active .hk {
+    color: var(--accent);
+  }
+
+  /* Canvas Stage with Rulers */
+  .stage {
+    grid-area: canvas;
+    position: relative;
+    display: grid;
+    grid-template-rows: 20px 1fr;
+    grid-template-columns: 20px 1fr;
+    background: var(--canvas-bg);
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+  }
+  .ruler-corner {
+    background: var(--ruler-bg);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 8px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+  }
+  #rulerTop, #rulerLeft {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--ruler-bg);
+  }
+  #rulerTop { border-bottom: 1px solid var(--border); }
+  #rulerLeft { border-right: 1px solid var(--border); }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #cadCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+
+  /* Floating Tool Hint Pill */
+  .tool-hint {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    background: rgba(25, 29, 36, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    pointer-events: none;
+    max-width: calc(100% - 20px);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tool-hint strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tool-hint kbd {
+    background: var(--panel-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 0 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text);
+  }
+
+  /* Floating Action Chips when drawing a path (essential for phone/mouse comfort!) */
+  .draw-actions {
+    position: absolute;
+    bottom: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(25, 29, 36, 0.95);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 5px 6px;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    box-shadow: var(--shadow);
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .draw-actions.visible { display: flex; }
+
+  /* Floating Stitch Simulator Bar */
+  .sim-bar {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, calc(100% - 20px));
+    background: rgba(25, 29, 36, 0.94);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(8px);
+    z-index: 9;
+  }
+  .sim-bar.visible { display: flex; }
+  .sim-bar input[type="range"] { flex: 1; min-width: 70px; }
+  .sim-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    white-space: nowrap;
+    min-width: 82px;
+    text-align: right;
+  }
+
+  /* Quick Zoom Floating Cluster (Top Right of canvas) */
+  .zoom-cluster {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(25, 29, 36, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+    backdrop-filter: blur(6px);
+  }
+  .zoom-cluster button {
+    height: 24px;
+    min-width: 24px;
+    padding: 0 5px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .zoom-cluster button:hover {
+    background: var(--panel-hover);
+    color: var(--text);
+  }
+
+  /* Right Inspector Panel */
+  .inspector {
+    grid-area: inspector;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .app.inspector-collapsed .inspector {
+    border-left: none;
+  }
+
+  .insp-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-2);
+    flex-shrink: 0;
+  }
+  .insp-tab {
+    padding: 8px 4px;
+    border-radius: 0;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    border-bottom: 2px solid transparent;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .insp-tab:hover { color: var(--text); }
+  .insp-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: var(--panel);
+  }
+
+  .insp-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .insp-section {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .insp-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .prop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .prop-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .prop-row.full { grid-column: span 2; }
+  .prop-row label {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .prop-row label span.val {
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .sm-btn {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .sm-btn:hover {
+    background: var(--panel-hover);
+    border-color: var(--border-strong);
+  }
+  .sm-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .sm-btn.danger:hover {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  /* Object Manager List */
+  .obj-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .obj-item {
+    display: grid;
+    grid-template-columns: 14px 18px 1fr auto;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .obj-item:hover { background: var(--panel-hover); }
+  .obj-item.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .obj-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .obj-type-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--panel-2);
+    color: var(--text-muted);
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .obj-meta {
+    min-width: 0;
+  }
+  .obj-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .obj-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+  .obj-actions {
+    display: flex;
+    gap: 1px;
+  }
+  .obj-actions button {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+  .obj-actions button:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .obj-actions button.off { opacity: 0.35; }
+
+  /* Stats Summary Box */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .stat-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 8px;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+  .stat-value {
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+
+  /* Bottom Color Palette Bar */
+  .palette {
+    grid-area: palette;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .palette::-webkit-scrollbar { display: none; }
+
+  .pal-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .swatch-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255,255,255,0.16);
+    flex-shrink: 0;
+    position: relative;
+    transition: transform 0.1s ease;
+  }
+  .swatch-btn:hover { transform: scale(1.12); }
+  .swatch-btn.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px var(--accent);
+    transform: scale(1.08);
+  }
+  .color-picker-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 4px;
+    padding-left: 8px;
+    border-left: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .color-picker-wrap input[type="color"] {
+    width: 24px;
+    height: 22px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .fabric-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .fab-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+  }
+  .fab-btn.active {
+    box-shadow: 0 0 0 2px var(--accent);
+    border-color: #fff;
+  }
+
+  /* Bottom Status Bar */
+  .statusbar {
+    grid-area: status;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .statusbar .st-item strong { color: var(--text); font-weight: 600; }
+  .statusbar .st-right { margin-left: auto; display: flex; gap: 12px; }
+
+  /* Modal Dialogs */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    width: min(560px, 100%);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-foot {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px;
+  }
+  .sc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 11px;
+  }
+  .sc-row kbd {
+    background: var(--panel-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #1f2937;
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Small Screen / Portrait Phone Overlay Drawer */
+  @media (max-width: 760px) {
+    .app {
+      grid-template-columns: 44px 1fr 0px;
+    }
+    .app .inspector {
+      position: fixed;
+      top: 44px;
+      right: 0;
+      bottom: 64px;
+      width: min(290px, 86vw);
+      z-index: 40;
+      box-shadow: var(--shadow);
+      transform: translateX(0);
+      transition: transform 0.2s ease;
+    }
+    .app.inspector-collapsed .inspector {
+      transform: translateX(100%);
+      pointer-events: none;
+    }
+    .tool-btn {
+      width: 36px;
+      height: 34px;
+    }
+    .brand-sub { display: none; }
+    .tb-btn span.lbl { display: none; }
+    .tb-btn.primary span.lbl { display: inline; }
+  }
+
+  /* Subtle Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #526074; }
+</style>
+</head>
+<body>
+
+<div class="app" id="appRoot">
+  <!-- Top Command Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l6 6-9 9-6 3 3-6 9-9z"/>
+          <path d="M14 5l5 5"/>
+          <path d="M4 20c3-1 5 2 8 1s4-3 8-2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">SutaCraft <span style="color:var(--accent)">CAD</span></div>
+        <span class="brand-sub" data-i18n="brandSub">EMBROIDERY STUDIO</span>
+      </div>
+    </div>
+
+    <!-- File Actions -->
+    <div class="tb-group">
+      <button class="tb-btn icon-only" id="btnNew" title="New Blank Design (Ctrl+N)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </button>
+      <button class="tb-btn icon-only" id="btnOpenFile" title="Open Project (.json) or DST">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button class="tb-btn icon-only" id="btnSaveJson" title="Save Project (.json) (Ctrl+S)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      </button>
+      <button class="tb-btn" id="btnImportImage" title="Load Background Reference Image">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span class="lbl" data-i18n="btnImage">Image</span>
+      </button>
+    </div>
+
+    <!-- Undo / Redo / Edit -->
+    <div class="tb-group">
+      <button class="tb-btn icon-only" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+      </button>
+      <button class="tb-btn icon-only" id="btnRedo" title="Redo (Ctrl+Y)" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+      </button>
+      <button class="tb-btn icon-only" id="btnDuplicate" title="Duplicate (Ctrl+D)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button class="tb-btn icon-only" id="btnDelete" title="Delete Selected (Del)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      </button>
+    </div>
+
+    <!-- View Toggles -->
+    <div class="tb-group">
+      <button class="tb-btn active" id="btnTrueView" title="TrueView 3D Thread Preview (Shift+T)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span class="lbl">3D</span>
+      </button>
+      <button class="tb-btn" id="btnSimulator" title="Stitch Simulator / Slow Redraw (Shift+S)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span class="lbl" data-i18n="btnSim">Play</span>
+      </button>
+      <button class="tb-btn icon-only" id="btnGrid" title="Toggle Grid (G)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      </button>
+      <button class="tb-btn icon-only" id="btnNeedlePts" title="Toggle Needle Points (.)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      </button>
+      <button class="tb-btn icon-only" id="btnConnectors" title="Toggle Jump Lines (J)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><path d="M4 18L20 6"/></svg>
+      </button>
+    </div>
+
+    <div class="tb-spacer"></div>
+
+    <!-- Language + Export + Help -->
+    <div class="tb-group">
+      <button class="tb-btn" id="btnLang" title="Switch Language (English / বাংলা)">BN/EN</button>
+      <button class="tb-btn" id="btnDemo" title="Load Sample Lotus Emblem">
+        <span class="lbl" data-i18n="btnDemo">Demo</span>
+      </button>
+      <button class="tb-btn primary" id="btnExportDST" title="Export Real Machine File (.DST)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="lbl">DST</span>
+      </button>
+      <button class="tb-btn icon-only" id="btnExportMore" title="Export SVG / PNG / Project">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      </button>
+      <button class="tb-btn icon-only" id="btnHelp" title="Keyboard Shortcuts & Guide (?)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+      <button class="tb-btn icon-only active" id="btnToggleInspector" title="Toggle Inspector Panel (Tab)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Digitizing Toolbar -->
+  <nav class="toolbar" id="toolbar" aria-label="Digitizing Tools">
+    <button class="tool-btn active" data-tool="select" title="Select / Transform [V]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3l7 18 2.5-7L21 11.5z"/></svg>
+      <span class="hk">V</span>
+    </button>
+    <button class="tool-btn" data-tool="reshape" title="Reshape Nodes & Angle [R]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20c4-12 12-12 16-16"/><rect x="2" y="18" width="4" height="4"/><rect x="18" y="2" width="4" height="4"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></svg>
+      <span class="hk">R</span>
+    </button>
+
+    <div class="tool-sep"></div>
+
+    <button class="tool-btn" data-tool="run" title="Run / Triple Run Stitch [L]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 2.5"><path d="M3 18C7 6 17 18 21 6"/></svg>
+      <span class="hk">L</span>
+    </button>
+    <button class="tool-btn" data-tool="satin" title="Input A — Satin Column (Left/Right Rails) [A]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18C8 10 12 6 20 5"/><path d="M7 20C11 12 14 10 21 10"/><path d="M5.5 17l2 2M8 13.5l2.5 2M11.5 10l2.5 2.5M15.5 7.5l2 2.8"/></svg>
+      <span class="hk">A</span>
+    </button>
+    <button class="tool-btn" data-tool="satin_border" title="Input C — Satin Border (Centerline) [C]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity="0.35"><path d="M4 18C9 7 15 17 20 6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="position:absolute"><path d="M4 18C9 7 15 17 20 6"/></svg>
+      <span class="hk">C</span>
+    </button>
+    <button class="tool-btn" data-tool="tatami" title="Complex Fill — Tatami [F]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="4 7 14 3 21 11 13 21 3 15"/><line x1="5" y1="11" x2="17" y2="7" stroke-width="1.2"/><line x1="4" y1="14.5" x2="19.5" y2="9.5" stroke-width="1.2"/><line x1="8" y1="18" x2="19" y2="14" stroke-width="1.2"/></svg>
+      <span class="hk">F</span>
+    </button>
+    <button class="tool-btn" data-tool="hole" title="Add Hole Inside Selected Fill [H]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4" stroke-dasharray="2 2"/></svg>
+      <span class="hk">H</span>
+    </button>
+    <button class="tool-btn" data-tool="manual" title="Manual Needle Stitch Punch [M]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 18 9 8 15 15 20 5"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/><circle cx="9" cy="8" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="20" cy="5" r="1.5" fill="currentColor"/></svg>
+      <span class="hk">M</span>
+    </button>
+
+    <div class="tool-sep"></div>
+
+    <button class="tool-btn" data-tool="sequin" title="Sequin Path / Fill [Q]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4.5"/><circle cx="16" cy="9" r="4.5"/><circle cx="8" cy="15" r="1" fill="currentColor"/><circle cx="16" cy="9" r="1" fill="currentColor"/></svg>
+      <span class="hk">Q</span>
+    </button>
+    <button class="tool-btn" data-tool="text" title="Embroidery Lettering [T]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+      <span class="hk">T</span>
+    </button>
+    <button class="tool-btn" data-tool="ellipse" title="Ellipse / Circle [O]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="9" ry="6.5"/></svg>
+      <span class="hk">O</span>
+    </button>
+    <button class="tool-btn" data-tool="rect" title="Rectangle [B]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/></svg>
+      <span class="hk">B</span>
+    </button>
+
+    <div class="tool-sep"></div>
+
+    <button class="tool-btn" data-tool="measure" title="Measure Distance (mm) [K]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 7L7 21 3 17 17 3z"/><line x1="14" y1="6" x2="16" y2="8"/><line x1="10" y1="10" x2="12" y2="12"/><line x1="6" y1="14" x2="8" y2="16"/></svg>
+      <span class="hk">K</span>
+    </button>
+    <button class="tool-btn" data-tool="pan" title="Pan Canvas (or hold Space) [P]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v7"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      <span class="hk">P</span>
+    </button>
+  </nav>
+
+  <!-- Main Canvas Stage -->
+  <main class="stage" id="stage">
+    <div class="ruler-corner">mm</div>
+    <canvas id="rulerTop"></canvas>
+    <canvas id="rulerLeft"></canvas>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="cadCanvas"></canvas>
+
+      <div class="tool-hint" id="toolHint">
+        <strong id="hintToolName">Select</strong>
+        <span id="hintText">Click object to select · Drag to move · Wheel to zoom</span>
+      </div>
+
+      <div class="zoom-cluster">
+        <button id="btnZoomOut" title="Zoom Out (-)">−</button>
+        <button id="btnZoomFit" title="Fit to Hoop (0)">100%</button>
+        <button id="btnZoomIn" title="Zoom In (+)">+</button>
+        <button id="btnCenterDesign" title="Center Design in Hoop">⌖</button>
+      </div>
+
+      <!-- On-canvas drawing finish/undo buttons (handy with touch or mouse!) -->
+      <div class="draw-actions" id="drawActions">
+        <span id="drawNodeCount" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);padding:0 4px;">0 pts</span>
+        <button class="sm-btn" id="btnDrawCurveMode" title="Toggle Curve Mode for next click">Curve</button>
+        <button class="sm-btn" id="btnDrawUndoPt" title="Undo last point (Backspace)">↶ Pt</button>
+        <button class="sm-btn active" id="btnDrawFinish" title="Finish Shape (Enter)">✓ Done</button>
+        <button class="sm-btn danger" id="btnDrawCancel" title="Cancel (Esc)">✕</button>
+      </div>
+
+      <!-- Floating Stitch Simulator -->
+      <div class="sim-bar" id="simBar">
+        <button class="tb-btn icon-only" id="simStepBack" title="Previous Stitch (←)">⏮</button>
+        <button class="tb-btn primary icon-only" id="simPlayBtn" title="Play / Pause">▶</button>
+        <button class="tb-btn icon-only" id="simStepFwd" title="Next Stitch (→)">⏭</button>
+        <input type="range" id="simScrub" min="0" max="100" value="0" />
+        <span class="sim-count" id="simReadout">0 / 0</span>
+        <select id="simSpeed" title="Simulation Speed" style="width:66px">
+          <option value="8">8/s</option>
+          <option value="40">40/s</option>
+          <option value="120" selected>120/s</option>
+          <option value="300">300/s</option>
+          <option value="700">700/s</option>
+        </select>
+        <button class="tb-btn icon-only" id="simClose" title="Close Simulator">✕</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Right Inspector Panel -->
+  <aside class="inspector" id="inspector">
+    <div class="insp-tabs">
+      <button class="insp-tab active" data-tab="props" data-i18n="tabProps">Properties</button>
+      <button class="insp-tab" data-tab="objects" data-i18n="tabObjects">Sequence</button>
+      <button class="insp-tab" data-tab="setup" data-i18n="tabSetup">Hoop/Img</button>
+    </div>
+
+    <!-- Properties Tab -->
+    <div class="insp-body" id="tabProps"></div>
+
+    <!-- Object Sequence Tab -->
+    <div class="insp-body" id="tabObjects" style="display:none">
+      <div class="stats-grid" id="designStats"></div>
+      <div class="btn-row">
+        <button class="sm-btn" id="btnOptimizeColors" title="Group objects with matching thread color">⚡ <span data-i18n="btnOptColors">Group Colors</span></button>
+        <button class="sm-btn" id="btnSelectAll" title="Select all objects">☑ <span data-i18n="btnSelAll">All</span></button>
+      </div>
+      <div class="obj-list" id="objectList"></div>
+    </div>
+
+    <!-- Hoop & Reference Image Tab -->
+    <div class="insp-body" id="tabSetup" style="display:none">
+      <div class="insp-section">
+        <div class="insp-title"><span data-i18n="hoopTitle">Hoop Frame</span></div>
+        <div class="prop-grid">
+          <div class="prop-row full">
+            <label data-i18n="hoopPreset">Preset Size</label>
+            <select id="hoopPreset">
+              <option value="100x100">100 × 100 mm (Cap/Pocket)</option>
+              <option value="130x180">130 × 180 mm (Left Chest)</option>
+              <option value="200x200" selected>200 × 200 mm (Medium)</option>
+              <option value="200x300">200 × 300 mm (Jacket)</option>
+              <option value="300x300">300 × 300 mm (Large)</option>
+              <option value="400x400">400 × 400 mm (Industrial)</option>
+              <option value="custom">Custom Size</option>
+            </select>
+          </div>
+          <div class="prop-row">
+            <label>Width (mm)</label>
+            <input type="number" id="hoopW" min="30" max="1200" step="5" value="200" />
+          </div>
+          <div class="prop-row">
+            <label>Height (mm)</label>
+            <input type="number" id="hoopH" min="30" max="1200" step="5" value="200" />
+          </div>
+          <div class="prop-row">
+            <label>Grid (mm)</label>
+            <select id="gridSize">
+              <option value="1">1 mm</option>
+              <option value="5">5 mm</option>
+              <option value="10" selected>10 mm</option>
+              <option value="20">20 mm</option>
+            </select>
+          </div>
+          <div class="prop-row">
+            <label>Snap</label>
+            <button class="sm-btn" id="btnSnapGrid">Snap: OFF</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="sm-btn" id="btnCenterAll">Center Design</button>
+          <button class="sm-btn" id="btnFitHoop">Fit View</button>
+        </div>
+      </div>
+
+      <div class="insp-section">
+        <div class="insp-title">
+          <span data-i18n="refImgTitle">Background Image</span>
+          <button class="sm-btn" style="flex:0;padding:2px 6px" id="btnLoadImgSide">Upload</button>
+        </div>
+        <div id="refImgControls" style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11px;color:var(--text-dim)" data-i18n="noImgMsg">Upload a photo or sketch (PNG/JPG) to trace stitches over it.</div>
+        </div>
+      </div>
+
+      <div class="insp-section">
+        <div class="insp-title"><span data-i18n="exportTitle">Export & Backup</span></div>
+        <div class="btn-row">
+          <button class="sm-btn active" id="btnSideDST">Export .DST</button>
+          <button class="sm-btn" id="btnSideSVG">Export .SVG</button>
+        </div>
+        <div class="btn-row">
+          <button class="sm-btn" id="btnSidePNG">Export .PNG</button>
+          <button class="sm-btn" id="btnSideJSON">Save .JSON</button>
+        </div>
+        <div class="prop-row full">
+          <label>Design Name (DST LA header)</label>
+          <input type="text" id="designNameInput" maxlength="16" value="SUTACRAFT_LOTUS" />
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Thread Color Palette -->
+  <footer class="palette" id="paletteBar">
+    <span class="pal-label" data-i18n="lblThread">Thread</span>
+    <div id="threadSwatches" style="display:flex;gap:5px;align-items:center"></div>
+    <div class="color-picker-wrap">
+      <input type="color" id="customColorPicker" value="#f59e0b" title="Custom Thread Color" />
+    </div>
+    <div class="fabric-swatches">
+      <span class="pal-label" data-i18n="lblFabric">Fabric</span>
+      <div id="fabricSwatches" style="display:flex;gap:4px;align-items:center"></div>
+    </div>
+  </footer>
+
+  <!-- Bottom Status Bar -->
+  <div class="statusbar">
+    <span class="st-item">X:<strong id="stX">0.0</strong> Y:<strong id="stY">0.0</strong> mm</span>
+    <span class="st-item"><span data-i18n="stStitches">Stitches</span>: <strong id="stTotal">0</strong></span>
+    <span class="st-item"><span data-i18n="stColors">Colors</span>: <strong id="stColors">0</strong></span>
+    <span class="st-item"><span data-i18n="stSize">Size</span>: <strong id="stDim">0×0 mm</strong></span>
+    <span class="st-right">
+      <span class="st-item" id="stZoom">100%</span>
+      <span class="st-item" id="stTime">~0m</span>
+    </span>
+  </div>
+</div>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="fileOpenInput" accept=".json,.dst" style="display:none" />
+<input type="file" id="imageOpenInput" accept="image/*" style="display:none" />
+
+<!-- Export Menu Modal -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal" style="width:min(380px,100%)">
+    <div class="modal-head">
+      <h2 data-i18n="exportTitle">Export & Share</h2>
+      <button class="tb-btn icon-only" data-close="exportModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <button class="sm-btn active" style="padding:10px;justify-content:flex-start" id="modExportDST">
+        <strong style="width:52px">.DST</strong> <span data-i18n="expDstDesc">Tajima / Dahao Machine File (Real Binary)</span>
+      </button>
+      <button class="sm-btn" style="padding:10px;justify-content:flex-start" id="modExportJSON">
+        <strong style="width:52px">.JSON</strong> <span data-i18n="expJsonDesc">Editable Project File (Keep Nodes & Holes)</span>
+      </button>
+      <button class="sm-btn" style="padding:10px;justify-content:flex-start" id="modExportSVG">
+        <strong style="width:52px">.SVG</strong> <span data-i18n="expSvgDesc">Clean Vector Stitch Preview</span>
+      </button>
+      <button class="sm-btn" style="padding:10px;justify-content:flex-start" id="modExportPNG">
+        <strong style="width:52px">.PNG</strong> <span data-i18n="expPngDesc">Client Proof Image with Fabric</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Text Input Modal -->
+<div class="modal-backdrop" id="textModal">
+  <div class="modal" style="width:min(380px,100%)">
+    <div class="modal-head">
+      <h2 data-i18n="textModalTitle">Add Embroidered Text</h2>
+      <button class="tb-btn icon-only" data-close="textModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="prop-row">
+        <label>Text (A–Z, 0–9)</label>
+        <input type="text" id="newTextStr" value="SUTA" placeholder="Type letters..." />
+      </div>
+      <div class="prop-grid">
+        <div class="prop-row">
+          <label>Height (mm)</label>
+          <input type="number" id="newTextHeight" value="18" min="5" max="120" />
+        </div>
+        <div class="prop-row">
+          <label>Stitch Type</label>
+          <select id="newTextStyle">
+            <option value="satin_border" selected>Satin Border</option>
+            <option value="triple">Triple Run (Bold)</option>
+            <option value="run">Single Run</option>
+          </select>
+        </div>
+        <div class="prop-row">
+          <label>Satin Width (mm)</label>
+          <input type="number" id="newTextWidth" value="2.0" min="0.8" max="6" step="0.2" />
+        </div>
+        <div class="prop-row">
+          <label>Arc Curve (°)</label>
+          <input type="number" id="newTextArc" value="0" min="-180" max="180" step="5" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="sm-btn" style="flex:0;padding:6px 14px" data-close="textModal">Cancel</button>
+      <button class="tb-btn primary" id="btnConfirmText">Add Text</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help / Shortcuts Modal -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>SutaCraft CAD — Keyboard & Mouse Guide</h2>
+      <button class="tb-btn icon-only" data-close="helpModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="color:var(--text-muted);font-size:11.5px;line-height:1.5" id="helpIntro"></div>
+      <div class="shortcut-grid">
+        <div class="sc-row"><span>Select / Move</span><kbd>V</kbd></div>
+        <div class="sc-row"><span>Reshape Nodes & Angle</span><kbd>R</kbd></div>
+        <div class="sc-row"><span>Run / Triple Run</span><kbd>L</kbd></div>
+        <div class="sc-row"><span>Satin Column (Input A)</span><kbd>A</kbd></div>
+        <div class="sc-row"><span>Satin Border (Input C)</span><kbd>C</kbd></div>
+        <div class="sc-row"><span>Tatami Complex Fill</span><kbd>F</kbd></div>
+        <div class="sc-row"><span>Add Hole in Fill</span><kbd>H</kbd></div>
+        <div class="sc-row"><span>Manual Stitch Punch</span><kbd>M</kbd></div>
+        <div class="sc-row"><span>Sequin Path / Fill</span><kbd>Q</kbd></div>
+        <div class="sc-row"><span>Embroidery Text</span><kbd>T</kbd></div>
+        <div class="sc-row"><span>Corner Point (Drawing)</span><kbd>Left Click</kbd></div>
+        <div class="sc-row"><span>Curve Point (Drawing)</span><kbd>Right Click</kbd></div>
+        <div class="sc-row"><span>Finish Shape</span><kbd>Enter</kbd></div>
+        <div class="sc-row"><span>Undo Last Node</span><kbd>Backspace</kbd></div>
+        <div class="sc-row"><span>Cancel / Select Mode</span><kbd>Esc</kbd></div>
+        <div class="sc-row"><span>Pan Canvas</span><kbd>Space+Drag</kbd></div>
+        <div class="sc-row"><span>Zoom</span><kbd>Wheel / + / -</kbd></div>
+        <div class="sc-row"><span>Fit Hoop</span><kbd>0</kbd></div>
+        <div class="sc-row"><span>Undo / Redo</span><kbd>Ctrl+Z / Y</kbd></div>
+        <div class="sc-row"><span>Duplicate</span><kbd>Ctrl+D</kbd></div>
+        <div class="sc-row"><span>TrueView 3D Toggle</span><kbd>Shift+T</kbd></div>
+        <div class="sc-row"><span>Stitch Simulator</span><kbd>Shift+S</kbd></div>
+        <div class="sc-row"><span>Toggle Grid / Jumps</span><kbd>G / J</kbd></div>
+        <div class="sc-row"><span>Hide / Show Ref Image</span><kbd>D</kbd></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="tb-btn primary" data-close="helpModal">Got It</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. I18N (English & বাংলা)
+  ========================================================================= */
+  const I18N = {
+    en: {
+      brandSub: 'EMBROIDERY STUDIO',
+      btnImage: 'Image',
+      btnSim: 'Play',
+      btnDemo: 'Demo',
+      tabProps: 'Properties',
+      tabObjects: 'Sequence',
+      tabSetup: 'Hoop/Img',
+      btnOptColors: 'Group Colors',
+      btnSelAll: 'All',
+      hoopTitle: 'Hoop Frame',
+      hoopPreset: 'Preset Size',
+      refImgTitle: 'Background Image',
+      noImgMsg: 'Upload a photo or sketch (PNG/JPG) to trace stitches over it.',
+      exportTitle: 'Export & Backup',
+      lblThread: 'Thread',
+      lblFabric: 'Fabric',
+      stStitches: 'Stitches',
+      stColors: 'Colors',
+      stSize: 'Size',
+      textModalTitle: 'Add Embroidered Text',
+      expDstDesc: 'Tajima / Dahao Machine File (Real Binary)',
+      expJsonDesc: 'Editable Project File (Keep Nodes & Holes)',
+      expSvgDesc: 'Clean Vector Stitch Preview',
+      expPngDesc: 'Client Proof Image with Fabric',
+      helpIntro: '<strong>Digitizing Tip:</strong> Just like industrial CAD software, use <b>Left-Click</b> for sharp corners and <b>Right-Click</b> for smooth curves. Press <b>Enter</b> to generate stitches, <b>Backspace</b> to remove the last node, and <b>Space+Drag</b> to pan.',
+      hints: {
+        select: ['Select', 'Click to select · Drag to move · Handles to scale/rotate · Wheel zoom'],
+        reshape: ['Reshape', 'Drag nodes · Right-click node: Curve/Corner · Drag edge to add node · Drag angle line'],
+        run: ['Run Stitch', 'Left-click: sharp · Right-click: curve · Enter: generate stitch path'],
+        satin: ['Satin Column (A)', 'Click alternating Left / Right rail points · Right-click for curve · Enter: finish'],
+        satin_border: ['Satin Border (C)', 'Trace centerline path · Right-click for curve · Enter: generate satin border'],
+        tatami: ['Tatami Fill (F)', 'Draw closed outline · Right-click for curve · Enter: fill with stitches'],
+        hole: ['Cut Hole (H)', 'Draw closed hole inside a selected Tatami Fill · Enter: punch hole'],
+        manual: ['Manual Punch (M)', 'Left-click: needle stitch · Shift+Click: Jump · Enter: finish'],
+        sequin: ['Sequin (Q)', 'Draw path or closed area · Right-click curve · Enter: generate sequins'],
+        text: ['Lettering (T)', 'Click canvas to place embroidered text'],
+        ellipse: ['Ellipse (O)', 'Drag on canvas to draw circle/ellipse (Shift = circle)'],
+        rect: ['Rectangle (B)', 'Drag on canvas to draw rectangle (Shift = square)'],
+        measure: ['Measure (K)', 'Drag between two points to measure mm & angle'],
+        pan: ['Pan (P)', 'Drag anywhere to move canvas · Scroll wheel to zoom'],
+      },
+    },
+    bn: {
+      brandSub: 'এমব্রয়ডারি স্টুডিও',
+      btnImage: 'ছবি',
+      btnSim: 'প্লে',
+      btnDemo: 'ডেমো',
+      tabProps: 'সেটিংস',
+      tabObjects: 'সিকোয়েন্স',
+      tabSetup: 'ফ্রেম/ছবি',
+      btnOptColors: 'রং গুছান',
+      btnSelAll: 'সব',
+      hoopTitle: 'হুপ / ফ্রেম',
+      hoopPreset: 'ফ্রেম সাইজ',
+      refImgTitle: 'ব্যাকগ্রাউন্ড ছবি (ট্রেসিং)',
+      noImgMsg: 'উপর দিয়ে ডিজাইন আঁকার জন্য যেকোনো ছবি (PNG/JPG) আপলোড করুন।',
+      exportTitle: 'এক্সপোর্ট ও সেভ',
+      lblThread: 'সুতা',
+      lblFabric: 'কাপড়',
+      stStitches: 'স্টিচ',
+      stColors: 'রং',
+      stSize: 'সাইজ',
+      textModalTitle: 'এমব্রয়ডারি লেখা যোগ করুন',
+      expDstDesc: 'তাজিমা / দাহাও মেশিন ফাইল (আসল বাইনারি DST)',
+      expJsonDesc: 'এডিটেবল প্রজেক্ট ফাইল (নোড ও হোল সহ)',
+      expSvgDesc: 'ভেক্টর প্রিভিউ ফাইল',
+      expPngDesc: 'ক্লায়েন্টকে দেখানোর ছবি',
+      helpIntro: '<strong>টিপস (কিবোর্ড ও মাউস):</strong> তীক্ষ্ণ কোণার জন্য <b>Left-Click</b> এবং মসৃণ কার্ভের জন্য <b>Right-Click</b> ব্যবহার করুন। স্টিচ তৈরি করতে <b>Enter</b>, শেষ পয়েন্ট মুছতে <b>Backspace</b> এবং ক্যানভাস সরাতে <b>Space+Drag</b> ব্যবহার করুন।',
+      hints: {
+        select: ['সিলেক্ট', 'ক্লিক: সিলেক্ট · ড্র্যাগ: সরান · হ্যান্ডেল দিয়ে ছোট-বড়/ঘোরান'],
+        reshape: ['রিশেপ', 'পয়েন্ট টানুন · Right-Click: কার্ভ/কর্নার · অ্যাঙ্গেল লাইন ঘোরান'],
+        run: ['রান স্টিচ', 'Left-click: কর্নার · Right-click: কার্ভ · Enter: শেষ করুন'],
+        satin: ['সাটিন কলাম (A)', 'পর্যায়ক্রমে বাম ও ডান রেল পয়েন্ট ক্লিক করুন · Enter: স্টিচ তৈরি'],
+        satin_border: ['সাটিন বর্ডার (C)', 'মাঝখানের লাইন আঁকুন · Right-click: কার্ভ · Enter: শেষ করুন'],
+        tatami: ['টাতামি ফিল (F)', 'বন্ধ শেপ আঁকুন · Right-click: কার্ভ · Enter: ফিল তৈরি'],
+        hole: ['হোল কাটুন (H)', 'সিলেক্টেড টাতামি ফিলের ভেতরে ফাঁকা অংশ আঁকুন · Enter'],
+        manual: ['ম্যানুয়াল পাঞ্চ (M)', 'Left-click: স্টিচ পয়েন্ট · Shift+Click: জাম্প · Enter'],
+        sequin: ['সিকুইন (Q)', 'লাইন বা বন্ধ শেপ আঁকুন · Enter: সিকুইন তৈরি'],
+        text: ['লেখা (T)', 'ক্যানভাসে ক্লিক করে এমব্রয়ডারি লেখা বসান'],
+        ellipse: ['বৃত্ত / উপবৃত্ত', 'ড্র্যাগ করে আঁকুন (Shift = গোল বৃত্ত)'],
+        rect: ['আয়তক্ষেত্র', 'ড্র্যাগ করে আঁকুন (Shift = বর্গ)'],
+        measure: ['মাপ (K)', 'দুই পয়েন্টের মাঝে ড্র্যাগ করে mm ও কোণ মাপুন'],
+        pan: ['প্যান (P)', 'ড্র্যাগ করে ক্যানভাস সরান · হুইল দিয়ে জুম'],
+      },
+    }
+  };
+
+  /* =========================================================================
+     2. THREAD PALETTE & FABRIC BACKGROUNDS
+  ========================================================================= */
+  const THREAD_COLORS = [
+    '#f59e0b', // Zari Gold
+    '#eab308', // Bright Yellow
+    '#f97316', // Saffron Orange
+    '#ef4444', // Crimson Red
+    '#be123c', // Bridal Maroon
+    '#ec4899', // Rani Pink
+    '#a855f7', // Royal Violet
+    '#3b82f6', // Cobalt Blue
+    '#1e3a8a', // Navy Thread
+    '#06b6d4', // Peacock Cyan
+    '#14b8a6', // Teal Silk
+    '#16a34a', // Emerald Green
+    '#84cc16', // Parrot Green
+    '#f8fafc', // Pure White
+    '#94a3b8', // Silver Grey
+    '#111827', // Jet Black
+  ];
+
+  const FABRIC_COLORS = [
+    { name: 'Slate', hex: '#1c212b', grid: 'rgba(255,255,255,0.06)', text: '#e8ecf2' },
+    { name: 'Black', hex: '#0d0f12', grid: 'rgba(255,255,255,0.08)', text: '#e8ecf2' },
+    { name: 'Navy', hex: '#132038', grid: 'rgba(255,255,255,0.07)', text: '#e8ecf2' },
+    { name: 'Maroon', hex: '#3d101b', grid: 'rgba(255,255,255,0.08)', text: '#f8fafc' },
+    { name: 'Cream', hex: '#ede4d3', grid: 'rgba(0,0,0,0.08)', text: '#1f2937' },
+    { name: 'White', hex: '#f4f6f8', grid: 'rgba(0,0,0,0.08)', text: '#1f2937' },
+  ];
+
+  /* =========================================================================
+     3. BUILT-IN STROKE VECTOR FONT (Clean geometric monoline/satin letters)
+        Normalized grid: X in [0..10], Y in [0..14] (Y=0 top, Y=14 baseline)
+  ========================================================================= */
+  const STROKE_FONT = {
+    A: [[[0,14],[5,0],[10,14]], [[2,9],[8,9]]],
+    B: [[[0,14],[0,0],[6,0],[9,2],[9,5],[6,7],[0,7]], [[6,7],[9.5,9],[9.5,12],[6,14],[0,14]]],
+    C: [[[9.5,2.5],[7.5,0],[3,0],[0.5,3],[0.5,11],[3,14],[7.5,14],[9.5,11.5]]],
+    D: [[[0,0],[5,0],[9,3],[9,11],[5,14],[0,14],[0,0]]],
+    E: [[[9,0],[0,0],[0,14],[9,14]], [[0,7],[7,7]]],
+    F: [[[9,0],[0,0],[0,14]], [[0,7],[7,7]]],
+    G: [[[9.5,2.5],[7,0],[3,0],[0.5,3],[0.5,11],[3,14],[7.5,14],[9.5,11.5],[9.5,7.5],[5.5,7.5]]],
+    H: [[[0,0],[0,14]], [[9.5,0],[9.5,14]], [[0,7],[9.5,7]]],
+    I: [[[2,0],[7,0]], [[4.5,0],[4.5,14]], [[2,14],[7,14]]],
+    J: [[[8.5,0],[8.5,10.5],[6,14],[2.5,14],[0.5,11]]],
+    K: [[[0,0],[0,14]], [[9,0],[0,8]], [[3,5.5],[9.5,14]]],
+    L: [[[0,0],[0,14],[9,14]]],
+    M: [[[0,14],[0,0],[5,9],[10,0],[10,14]]],
+    N: [[[0,14],[0,0],[9,14],[9,0]]],
+    O: [[[3,0],[7,0],[9.5,3],[9.5,11],[7,14],[3,14],[0.5,11],[0.5,3],[3,0]]],
+    P: [[[0,14],[0,0],[6.5,0],[9.5,2],[9.5,5.5],[6.5,7.5],[0,7.5]]],
+    Q: [[[3,0],[7,0],[9.5,3],[9.5,11],[7,14],[3,14],[0.5,11],[0.5,3],[3,0]], [[5.5,10],[10,14.5]]],
+    R: [[[0,14],[0,0],[6.5,0],[9.5,2],[9.5,5.5],[6.5,7.5],[0,7.5]], [[5.5,7.5],[9.5,14]]],
+    S: [[[9,2.5],[7,0],[2.5,0],[0.5,2.5],[0.5,5],[2.5,6.8],[7.5,7.5],[9.5,9.5],[9.5,11.8],[7,14],[2.5,14],[0.5,11.8]]],
+    T: [[[0,0],[10,0]], [[5,0],[5,14]]],
+    U: [[[0.5,0],[0.5,10.5],[3,14],[7,14],[9.5,10.5],[9.5,0]]],
+    V: [[[0,0],[5,14],[10,0]]],
+    W: [[[0,0],[2.2,14],[5.2,6],[8.2,14],[10.4,0]]],
+    X: [[[0,0],[9.5,14]], [[9.5,0],[0,14]]],
+    Y: [[[0,0],[5,7.5],[10,0]], [[5,7.5],[5,14]]],
+    Z: [[[0,0],[9.5,0],[0,14],[9.5,14]]],
+    '0': [[[3,0],[7,0],[9.5,3],[9.5,11],[7,14],[3,14],[0.5,11],[0.5,3],[3,0]], [[1.5,11],[8.5,3]]],
+    '1': [[[2.5,3],[5.5,0],[5.5,14]], [[2.5,14],[8.5,14]]],
+    '2': [[[0.5,3.5],[3,0],[7,0],[9.5,3],[9.5,6],[0.5,14],[9.5,14]]],
+    '3': [[[0.5,2.5],[3,0],[7,0],[9.5,2.5],[9.5,5],[6.5,7],[9.5,9],[9.5,11.5],[7,14],[3,14],[0.5,11.5]]],
+    '4': [[[7.5,14],[7.5,0],[0,10],[9.5,10]]],
+    '5': [[[9,0],[1,0],[0.5,6.5],[6.5,6.5],[9.5,8.5],[9.5,11.5],[6.5,14],[2.5,14],[0.5,12]]],
+    '6': [[[8.5,2],[6,0],[3,0],[0.5,3],[0.5,11],[3,14],[7,14],[9.5,11],[9.5,8.5],[7,6.5],[3,6.5],[0.5,8.5]]],
+    '7': [[[0,0],[9.5,0],[3,14]]],
+    '8': [[[3,7],[0.5,5],[0.5,2.5],[3,0],[7,0],[9.5,2.5],[9.5,5],[7,7],[3,7],[0.5,9],[0.5,11.8],[3,14],[7,14],[9.5,11.8],[9.5,9],[7,7]]],
+    '9': [[[9,6],[6.5,8],[2.5,8],[0.5,5.5],[0.5,2.5],[3,0],[7,0],[9.5,3],[9.5,11],[7,14],[3,14],[1,12]]],
+    '-': [[[1.5,7],[8.5,7]]],
+    '.': [[[4.5,13],[5.5,13],[5.5,14],[4.5,14]]],
+    '!': [[[5,0],[5,9.5]], [[5,12.5],[5,14]]],
+    '&': [[[9,13.5],[2,5],[2,2],[4.5,0],[7,2],[7,4.5],[1,9.5],[1,12],[3.5,14],[6.5,14],[9.5,10]]],
+    '/': [[[1,14],[9,0]]],
+  };
+
+  /* =========================================================================
+     4. APPLICATION STATE
+  ========================================================================= */
+  const STORAGE_KEY = 'sutacraft_cad_autosave_v1';
+
+  const state = {
+    lang: 'en',
+    designName: 'SUTACRAFT_LOTUS',
+    hoopW: 200,
+    hoopH: 200,
+    gridSize: 10,
+    snapToGrid: false,
+    showGrid: true,
+    showTrueView: true,
+    showNeedlePts: false,
+    showConnectors: false,
+    showOutlines: true,
+    fabricIndex: 0,
+    activeColor: '#f59e0b',
+    activeTool: 'select',
+    activeTab: 'props',
+    inspectorOpen: true,
+
+    // Defaults applied to newly created objects
+    defaults: {
+      runStyle: 'triple',   // single | double | triple
+      stitchLen: 2.5,       // mm
+      tatamiLen: 4.0,       // mm
+      tatamiSpacing: 0.42,  // mm
+      tatamiStagger: 0.33,  // 0..0.5
+      tatamiAngle: 0,       // deg
+      tatamiUnderlay: 'both', // none | edge | lattice | both
+      satinSpacing: 0.38,   // mm
+      satinMaxLen: 8.0,     // mm (auto-split threshold)
+      satinBorderW: 2.8,    // mm
+      satinUnderlay: 'edge', // none | center | edge | zigzag
+      pullComp: 0.20,       // mm
+      sequinSize: 5.0,      // mm
+      sequinSpacing: 4.8,   // mm
+      sequinFix: 'v',       // single | v | cross
+      sequinMode: 'path',   // path | fill
+      shapeFill: 'tatami',  // tatami | satin_border | run | triple
+    },
+
+    objects: [],
+    selectedIds: [],
+
+    // Camera (screen = center + (world - cam) * zoom)
+    camX: 0,
+    camY: 0,
+    zoom: 3.2, // px per mm
+
+    // Drawing in progress
+    drawingPts: [],
+    drawNextCurve: false,
+    hoverWorld: { x: 0, y: 0 },
+    dragState: null,
+    measurePts: null,
+    spaceDown: false,
+    shiftDown: false,
+
+    // Reference background image
+    refImage: null, // { dataUrl, img, wMm, hMm, x, y, opacity, visible, locked }
+
+    // Undo / Redo
+    history: [],
+    historyIdx: -1,
+
+    // Stitch Simulator
+    simOpen: false,
+    simPlaying: false,
+    simCursor: 0,
+    simFloat: 0,
+    simLastTs: 0,
+    simFlatStitches: [],
+
+    // Cached computed total stats
+    stats: { stitches: 0, jumps: 0, colors: 0, width: 0, height: 0, minX: 0, minY: 0, maxX: 0, maxY: 0, lengthMm: 0 },
+  };
+
+  let nextId = 1;
+  const uid = (prefix = 'obj') => `${prefix}_${Date.now().toString(36)}_${nextId++}`;
+
+  /* =========================================================================
+     5. GEOMETRY & SPLINE HELPERS
+  ========================================================================= */
+  const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerpPt = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  function rotPt(p, rad) {
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return { x: p.x * c - p.y * s, y: p.x * s + p.y * c };
+  }
+
+  function catmullRom(p0, p1, p2, p3, t) {
+    const t2 = t * t, t3 = t2 * t;
+    return {
+      x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+      y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+    };
+  }
+
+  function buildSmoothPolyline(nodes, closed = false) {
+    const n = nodes.length;
+    if (n === 0) return [];
+    if (n === 1) return [{ x: nodes[0].x, y: nodes[0].y }];
+    if (n === 2 && !closed) {
+      if (!nodes[0].curve && !nodes[1].curve) {
+        return [{ x: nodes[0].x, y: nodes[0].y }, { x: nodes[1].x, y: nodes[1].y }];
+      }
+    }
+    const out = [];
+    const segCount = closed ? n : n - 1;
+    const get = (i) => closed ? nodes[(i + n * 4) % n] : nodes[clamp(i, 0, n - 1)];
+
+    for (let i = 0; i < segCount; i++) {
+      const a = get(i);
+      const b = get(i + 1);
+      if (i === 0) out.push({ x: a.x, y: a.y });
+      if (!a.curve && !b.curve) {
+        out.push({ x: b.x, y: b.y });
+      } else {
+        const p0 = get(i - 1);
+        const p3 = get(i + 2);
+        const d = dist(a, b);
+        const steps = clamp(Math.ceil(d / 1.2), 6, 20);
+        for (let s = 1; s <= steps; s++) {
+          out.push(catmullRom(p0, a, b, p3, s / steps));
+        }
+      }
+    }
+    if (closed && out.length > 2) {
+      // Remove duplicate closing point if very close
+      if (dist(out[0], out[out.length - 1]) < 0.01) out.pop();
+    }
+    return out;
+  }
+
+  function polylineLength(pts, closed = false) {
+    let total = 0;
+    const n = pts.length;
+    for (let i = 0; i < n - 1; i++) total += dist(pts[i], pts[i + 1]);
+    if (closed && n > 1) total += dist(pts[n - 1], pts[0]);
+    return total;
+  }
+
+  function samplePolylineUniform(pts, stepLen, closed = false) {
+    if (pts.length < 2) return pts.slice();
+    const out = [{ x: pts[0].x, y: pts[0].y }];
+    const count = closed ? pts.length : pts.length - 1;
+    let accum = 0;
+    for (let i = 0; i < count; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      const seg = dist(a, b);
+      if (seg < 1e-4) continue;
+      let dLeft = seg;
+      let cur = a;
+      while (accum + dLeft >= stepLen) {
+        const need = stepLen - accum;
+        const t = need / dLeft;
+        cur = lerpPt(cur, b, t);
+        out.push(cur);
+        dLeft -= need;
+        accum = 0;
+      }
+      accum += dLeft;
+    }
+    const last = closed ? pts[0] : pts[pts.length - 1];
+    if (dist(out[out.length - 1], last) > 0.25) out.push({ x: last.x, y: last.y });
+    else if (out.length > 1) out[out.length - 1] = { x: last.x, y: last.y };
+    return out;
+  }
+
+  function resamplePolylineByCount(pts, count) {
+    if (pts.length === 0) return [];
+    if (pts.length === 1) return Array.from({ length: count + 1 }, () => ({ x: pts[0].x, y: pts[0].y }));
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+    const total = cum[cum.length - 1];
+    if (total < 1e-4) return Array.from({ length: count + 1 }, () => ({ x: pts[0].x, y: pts[0].y }));
+    const out = [];
+    let j = 0;
+    for (let k = 0; k <= count; k++) {
+      const target = (k / count) * total;
+      while (j < cum.length - 2 && cum[j + 1] < target) j++;
+      const segLen = cum[j + 1] - cum[j];
+      const t = segLen > 1e-6 ? (target - cum[j]) / segLen : 0;
+      out.push(lerpPt(pts[j], pts[j + 1], clamp(t, 0, 1)));
+    }
+    return out;
+  }
+
+  function pointInPolygon(pt, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y;
+      const xj = poly[j].x, yj = poly[j].y;
+      const hit = ((yi > pt.y) !== (yj > pt.y)) && (pt.x < (xj - xi) * (pt.y - yi) / (yj - yi + 1e-12) + xi);
+      if (hit) inside = !inside;
+    }
+    return inside;
+  }
+
+  function polygonBounds(pts) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+    }
+    return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+  }
+
+  function polygonCentroid(pts) {
+    let x = 0, y = 0;
+    for (const p of pts) { x += p.x; y += p.y; }
+    return pts.length ? { x: x / pts.length, y: y / pts.length } : { x: 0, y: 0 };
+  }
+
+  function offsetClosedPolyline(poly, amount) {
+    const n = poly.length;
+    if (n < 3 || Math.abs(amount) < 1e-4) return poly.slice();
+    // Compute signed area to orient outward normal
+    let area = 0;
+    for (let i = 0; i < n; i++) {
+      const a = poly[i], b = poly[(i + 1) % n];
+      area += a.x * b.y - b.x * a.y;
+    }
+    const sign = area >= 0 ? 1 : -1;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = poly[(i - 1 + n) % n];
+      const p1 = poly[i];
+      const p2 = poly[(i + 1) % n];
+      let d1x = p1.x - p0.x, d1y = p1.y - p0.y;
+      let d2x = p2.x - p1.x, d2y = p2.y - p1.y;
+      const l1 = Math.hypot(d1x, d1y) || 1;
+      const l2 = Math.hypot(d2x, d2y) || 1;
+      d1x /= l1; d1y /= l1; d2x /= l2; d2y /= l2;
+      const n1x = d1y * sign, n1y = -d1x * sign;
+      const n2x = d2y * sign, n2y = -d2x * sign;
+      let nx = n1x + n2x, ny = n1y + n2y;
+      const nl = Math.hypot(nx, ny);
+      if (nl < 0.05) {
+        out.push({ x: p1.x + n1x * amount, y: p1.y + n1y * amount });
+      } else {
+        nx /= nl; ny /= nl;
+        const dot = clamp(nx * n1x + ny * n1y, 0.35, 1);
+        const eff = clamp(amount / dot, -Math.abs(amount) * 2.2, Math.abs(amount) * 2.2);
+        out.push({ x: p1.x + nx * eff, y: p1.y + ny * eff });
+      }
+    }
+    return out;
+  }
+
+  function makeEllipseNodes(cx, cy, rx, ry, rotRad = 0, segs = 12) {
+    const pts = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const p = rotPt({ x: Math.cos(a) * rx, y: Math.sin(a) * ry }, rotRad);
+      pts.push({ x: cx + p.x, y: cy + p.y, curve: true });
+    }
+    return pts;
+  }
+
+  function makeRectNodes(x1, y1, x2, y2) {
+    const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+    const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+    return [
+      { x: minX, y: minY, curve: false },
+      { x: maxX, y: minY, curve: false },
+      { x: maxX, y: maxY, curve: false },
+      { x: minX, y: maxY, curve: false },
+    ];
+  }
+
+  /* =========================================================================
+     6. EMBROIDERY STITCH ENGINE (Real Run, Satin, Tatami, Sequin, Text)
+  ========================================================================= */
+  function emitRun(stitches, pts, stepLen, style = 'single', closed = false, jumpFirst = true) {
+    if (pts.length < 2) return;
+    const sampled = samplePolylineUniform(pts, Math.max(0.5, stepLen), closed);
+    if (sampled.length < 2) return;
+    stitches.push({ x: sampled[0].x, y: sampled[0].y, type: jumpFirst ? 'jump' : 'stitch' });
+    if (style === 'triple') {
+      for (let i = 1; i < sampled.length; i++) {
+        stitches.push({ x: sampled[i].x, y: sampled[i].y, type: 'stitch' });
+        stitches.push({ x: sampled[i - 1].x, y: sampled[i - 1].y, type: 'stitch' });
+        stitches.push({ x: sampled[i].x, y: sampled[i].y, type: 'stitch' });
+      }
+    } else if (style === 'double') {
+      for (let i = 1; i < sampled.length; i++) stitches.push({ x: sampled[i].x, y: sampled[i].y, type: 'stitch' });
+      for (let i = sampled.length - 2; i >= 0; i--) stitches.push({ x: sampled[i].x, y: sampled[i].y, type: 'stitch' });
+    } else {
+      for (let i = 1; i < sampled.length; i++) stitches.push({ x: sampled[i].x, y: sampled[i].y, type: 'stitch' });
+    }
+  }
+
+  function emitSatinFromRails(stitches, leftSmooth, rightSmooth, opts) {
+    const spacing = Math.max(0.22, opts.spacing || 0.38);
+    const maxLen = Math.max(2.0, opts.maxSatinLen || 8.0);
+    const pullComp = opts.pullComp || 0;
+    const underlay = opts.underlay || 'edge';
+    const closed = !!opts.closed;
+
+    if (leftSmooth.length < 2 || rightSmooth.length < 2) return;
+
+    const lenL = polylineLength(leftSmooth, closed);
+    const lenR = polylineLength(rightSmooth, closed);
+    const maxLenRail = Math.max(lenL, lenR);
+    if (maxLenRail < 0.2) return;
+
+    const N = clamp(Math.ceil(maxLenRail / spacing), 2, 1600);
+    const Lraw = resamplePolylineByCount(closed ? [...leftSmooth, leftSmooth[0]] : leftSmooth, N);
+    const Rraw = resamplePolylineByCount(closed ? [...rightSmooth, rightSmooth[0]] : rightSmooth, N);
+
+    // Apply pull compensation outward perpendicular to rail pair
+    const L = [], R = [];
+    for (let i = 0; i <= N; i++) {
+      let dx = Lraw[i].x - Rraw[i].x;
+      let dy = Lraw[i].y - Rraw[i].y;
+      const d = Math.hypot(dx, dy) || 1;
+      dx /= d; dy /= d;
+      const pc = pullComp * 0.5;
+      L.push({ x: Lraw[i].x + dx * pc, y: Lraw[i].y + dy * pc });
+      R.push({ x: Rraw[i].x - dx * pc, y: Rraw[i].y - dy * pc });
+    }
+
+    // 1. Underlay (Stabilizes fabric before satin column!)
+    if (underlay === 'center') {
+      const mid = Lraw.map((p, i) => ({ x: (p.x + Rraw[i].x) / 2, y: (p.y + Rraw[i].y) / 2 }));
+      emitRun(stitches, mid.reverse(), 2.2, 'single', false, true);
+    } else if (underlay === 'edge') {
+      const inL = Lraw.map((p, i) => lerpPt(p, Rraw[i], 0.16));
+      const inR = Rraw.map((p, i) => lerpPt(p, Lraw[i], 0.16));
+      emitRun(stitches, inL, 2.2, 'single', false, true);
+      emitRun(stitches, inR.reverse(), 2.2, 'single', false, false);
+    } else if (underlay === 'zigzag') {
+      const step = clamp(Math.round(2.4 / spacing), 3, 12);
+      let first = true;
+      for (let i = N; i >= 0; i -= step) {
+        const a = lerpPt(Lraw[i], Rraw[i], 0.18);
+        const b = lerpPt(Rraw[i], Lraw[i], 0.18);
+        stitches.push({ x: a.x, y: a.y, type: first ? 'jump' : 'stitch' });
+        first = false;
+        stitches.push({ x: b.x, y: b.y, type: 'stitch' });
+      }
+    }
+
+    // 2. Top Satin Zig-Zag with Auto-Split & Short-Stitch smoothing
+    const pushSpan = (a, b, rowIdx) => {
+      const w = dist(a, b);
+      if (w <= maxLen) {
+        stitches.push({ x: b.x, y: b.y, type: 'stitch' });
+      } else {
+        const segs = Math.ceil(w / maxLen);
+        const off = ((rowIdx % 3) - 1) * 0.12;
+        for (let k = 1; k < segs; k++) {
+          const t = clamp((k / segs) + off / segs, 0.1, 0.9);
+          const p = lerpPt(a, b, t);
+          stitches.push({ x: p.x, y: p.y, type: 'stitch' });
+        }
+        stitches.push({ x: b.x, y: b.y, type: 'stitch' });
+      }
+    };
+
+    const startPt = L[0];
+    stitches.push({ x: startPt.x, y: startPt.y, type: underlay === 'none' ? 'jump' : 'stitch' });
+
+    for (let i = 0; i <= N; i++) {
+      let li = L[i];
+      let ri = R[i];
+      // Short-stitch relief on tight inside curves
+      if (i > 0 && i % 2 === 1) {
+        const prevL = L[i - 1], prevR = R[i - 1];
+        if (dist(li, prevL) < spacing * 0.45 && dist(li, ri) > 1.2) {
+          li = lerpPt(li, ri, 0.25);
+        }
+        if (dist(ri, prevR) < spacing * 0.45 && dist(li, ri) > 1.2) {
+          ri = lerpPt(ri, li, 0.25);
+        }
+      }
+      if (i === 0) {
+        pushSpan(li, ri, i);
+      } else {
+        const prev = stitches[stitches.length - 1];
+        pushSpan(prev, li, i);
+        pushSpan(li, ri, i);
+      }
+    }
+  }
+
+  function buildBorderRails(centerSmooth, width, closed = false) {
+    const n = centerSmooth.length;
+    if (n < 2) return { left: [], right: [] };
+    const left = [], right = [];
+    const half = width * 0.5;
+    for (let i = 0; i < n; i++) {
+      const prev = closed ? centerSmooth[(i - 1 + n) % n] : centerSmooth[Math.max(0, i - 1)];
+      const next = closed ? centerSmooth[(i + 1) % n] : centerSmooth[Math.min(n - 1, i + 1)];
+      let dx = next.x - prev.x, dy = next.y - prev.y;
+      const l = Math.hypot(dx, dy) || 1;
+      dx /= l; dy /= l;
+      const nx = -dy, ny = dx;
+      left.push({ x: centerSmooth[i].x + nx * half, y: centerSmooth[i].y + ny * half });
+      right.push({ x: centerSmooth[i].x - nx * half, y: centerSmooth[i].y - ny * half });
+    }
+    return { left, right };
+  }
+
+  function scanlineIntervals(polys, y) {
+    const xs = [];
+    for (const poly of polys) {
+      const n = poly.length;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const a = poly[j], b = poly[i];
+        if ((a.y <= y && b.y > y) || (b.y <= y && a.y > y)) {
+          const t = (y - a.y) / (b.y - a.y);
+          xs.push(a.x + t * (b.x - a.x));
+        }
+      }
+    }
+    xs.sort((a, b) => a - b);
+    const intervals = [];
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      if (xs[i + 1] - xs[i] > 0.25) intervals.push([xs[i], xs[i + 1]]);
+    }
+    return intervals;
+  }
+
+  function generateScanlineRegionStitches(polysRot, spacing, stitchLen, stagger, isUnderlay = false) {
+    let minY = Infinity, maxY = -Infinity;
+    for (const p of polysRot[0]) {
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    if (!isFinite(minY) || maxY - minY < 0.2) return [];
+
+    // Build rows of intervals
+    const rows = [];
+    let y = minY + spacing * 0.5;
+    let rIdx = 0;
+    while (y < maxY - spacing * 0.15 && rIdx < 2400) {
+      const segs = scanlineIntervals(polysRot, y);
+      rows.push({ y, rIdx, segs: segs.map((s) => ({ x0: s[0], x1: s[1], visited: false })) });
+      y += spacing;
+      rIdx++;
+    }
+
+    const totalSegs = rows.reduce((s, r) => s + r.segs.length, 0);
+    if (totalSegs === 0) return [];
+
+    const out = []; // { x, y, type }
+    let remaining = totalSegs;
+    let curRow = 0;
+    let curSeg = null;
+    let dirY = 1;
+    let curX = 0;
+    let curY = 0;
+    let goingRight = true;
+
+    const emitSeg = (row, seg, isJump) => {
+      seg.visited = true;
+      remaining--;
+      const { x0, x1 } = seg;
+      const offset = ((row.rIdx * stagger * stitchLen) % stitchLen + stitchLen) % stitchLen;
+      const pts = [];
+      pts.push(x0);
+      let x = Math.ceil((x0 - offset) / stitchLen) * stitchLen + offset;
+      while (x < x1) {
+        if (x - pts[pts.length - 1] >= 0.45 && x1 - x >= 0.45) pts.push(x);
+        x += stitchLen;
+      }
+      pts.push(x1);
+      if (!goingRight) pts.reverse();
+
+      const firstType = isJump ? 'jump' : (Math.hypot(pts[0] - curX, row.y - curY) > (isUnderlay ? 12 : 4.2) ? 'jump' : 'stitch');
+      out.push({ x: pts[0], y: row.y, type: firstType });
+      for (let i = 1; i < pts.length; i++) {
+        out.push({ x: pts[i], y: row.y, type: 'stitch' });
+      }
+      curX = pts[pts.length - 1];
+      curY = row.y;
+      goingRight = !goingRight;
+    };
+
+    const findFirstUnvisited = () => {
+      let bestR = -1, bestS = null, bestD = Infinity;
+      for (let r = 0; r < rows.length; r++) {
+        for (const s of rows[r].segs) {
+          if (!s.visited) {
+            if (out.length === 0) return { r, s };
+            const d0 = Math.hypot(s.x0 - curX, rows[r].y - curY);
+            const d1 = Math.hypot(s.x1 - curX, rows[r].y - curY);
+            const d = Math.min(d0, d1);
+            if (d < bestD) { bestD = d; bestR = r; bestS = s; }
+          }
+        }
+      }
+      return bestR >= 0 ? { r: bestR, s: bestS } : null;
+    };
+
+    let guard = 0;
+    while (remaining > 0 && guard++ < totalSegs * 3 + 20) {
+      if (!curSeg) {
+        const pick = findFirstUnvisited();
+        if (!pick) break;
+        curRow = pick.r;
+        curSeg = pick.s;
+        goingRight = out.length === 0 ? true : Math.abs(curSeg.x0 - curX) <= Math.abs(curSeg.x1 - curX);
+        emitSeg(rows[curRow], curSeg, out.length === 0 ? true : Math.hypot((goingRight ? curSeg.x0 : curSeg.x1) - curX, rows[curRow].y - curY) > 4.0);
+        dirY = (curRow < rows.length - 1) ? 1 : -1;
+      }
+
+      // Try adjacent row overlapping segment in current dirY
+      const nextR = curRow + dirY;
+      let nextS = null;
+      if (nextR >= 0 && nextR < rows.length) {
+        let bestOverlap = -1;
+        for (const cand of rows[nextR].segs) {
+          if (cand.visited) continue;
+          const overlap = Math.min(curSeg.x1, cand.x1) - Math.max(curSeg.x0, cand.x0);
+          if (overlap > -0.8 && overlap > bestOverlap) {
+            bestOverlap = overlap;
+            nextS = cand;
+          }
+        }
+      }
+      if (nextS) {
+        curRow = nextR;
+        curSeg = nextS;
+        emitSeg(rows[curRow], curSeg, false);
+      } else {
+        // Flip direction or pick nearest island
+        curSeg = null;
+      }
+    }
+    return out;
+  }
+
+  function emitTatami(stitches, outerNodes, holeNodesArr, opts) {
+    let outerPoly = buildSmoothPolyline(outerNodes, true);
+    if (outerPoly.length < 3) return;
+    if (opts.pullComp && Math.abs(opts.pullComp) > 0.01) {
+      outerPoly = offsetClosedPolyline(outerPoly, opts.pullComp * 0.5);
+    }
+    const holePolys = (holeNodesArr || [])
+      .map((hn) => buildSmoothPolyline(hn, true))
+      .filter((hp) => hp.length >= 3);
+
+    const spacing = Math.max(0.24, opts.spacing || 0.42);
+    const stitchLen = Math.max(1.2, opts.stitchLen || 4.0);
+    const stagger = clamp(opts.stagger ?? 0.33, 0, 0.5);
+    const angleDeg = opts.angle || 0;
+    const rad = (-angleDeg * Math.PI) / 180;
+    const underlay = opts.underlay || 'both';
+
+    // 1. Underlay
+    if (underlay === 'edge' || underlay === 'both') {
+      const insetOuter = offsetClosedPolyline(outerPoly, -0.45);
+      emitRun(stitches, insetOuter, 2.8, 'single', true, true);
+      for (const hp of holePolys) {
+        emitRun(stitches, offsetClosedPolyline(hp, 0.35), 2.8, 'single', true, true);
+      }
+    }
+    if (underlay === 'lattice' || underlay === 'both') {
+      const uRad = (-(angleDeg + 90) * Math.PI) / 180;
+      const uPolys = [outerPoly, ...holePolys].map((poly) => poly.map((p) => rotPt(p, uRad)));
+      const uStitches = generateScanlineRegionStitches(uPolys, Math.max(2.6, spacing * 7), 4.6, 0.5, true);
+      for (let i = 0; i < uStitches.length; i++) {
+        const rp = rotPt(uStitches[i], -uRad);
+        stitches.push({ x: rp.x, y: rp.y, type: uStitches[i].type });
+      }
+    }
+
+    // 2. Top Tatami Scanline Fill
+    const rotPolys = [outerPoly, ...holePolys].map((poly) => poly.map((p) => rotPt(p, rad)));
+    const topStitches = generateScanlineRegionStitches(rotPolys, spacing, stitchLen, stagger, false);
+    for (let i = 0; i < topStitches.length; i++) {
+      const rp = rotPt(topStitches[i], -rad);
+      stitches.push({ x: rp.x, y: rp.y, type: topStitches[i].type });
+    }
+  }
+
+  function emitSequin(stitches, sequinList, obj) {
+    const size = Math.max(2, obj.sequinSize || 5);
+    const sp = Math.max(1.5, obj.sequinSpacing || 4.8);
+    const fix = obj.sequinFix || 'v';
+    const mode = obj.sequinMode || 'path';
+    const radius = size * 0.48;
+
+    let centers = [];
+    if (mode === 'fill' && obj.points.length >= 3) {
+      const poly = buildSmoothPolyline(obj.points, true);
+      const b = polygonBounds(poly);
+      let row = 0;
+      for (let y = b.minY + size * 0.5; y <= b.maxY - size * 0.4; y += sp * 0.88) {
+        const shift = (row % 2) * sp * 0.5;
+        const rowPts = [];
+        for (let x = b.minX + shift; x <= b.maxX; x += sp) {
+          if (pointInPolygon({ x, y }, poly)) rowPts.push({ x, y });
+        }
+        if (row % 2 === 1) rowPts.reverse();
+        centers.push(...rowPts);
+        row++;
+      }
+    } else {
+      const poly = buildSmoothPolyline(obj.points, !!obj.closed);
+      centers = samplePolylineUniform(poly, sp, !!obj.closed);
+    }
+
+    for (let i = 0; i < centers.length; i++) {
+      const c = centers[i];
+      sequinList.push({ x: c.x, y: c.y, size });
+      const prev = centers[i - 1];
+      const next = centers[i + 1];
+      let ang = 0;
+      if (next) ang = Math.atan2(next.y - c.y, next.x - c.x);
+      else if (prev) ang = Math.atan2(c.y - prev.y, c.x - prev.x);
+
+      const dirX = Math.cos(ang), dirY = Math.sin(ang);
+      const perpX = -dirY, perpY = dirX;
+
+      if (i === 0) stitches.push({ x: c.x, y: c.y, type: 'jump' });
+      else stitches.push({ x: c.x, y: c.y, type: dist(c, prev) > sp * 2.5 ? 'jump' : 'stitch' });
+
+      if (fix === 'single') {
+        stitches.push({ x: c.x + dirX * radius, y: c.y + dirY * radius, type: 'stitch' });
+        stitches.push({ x: c.x, y: c.y, type: 'stitch' });
+      } else if (fix === 'v') {
+        stitches.push({ x: c.x + dirX * radius, y: c.y + dirY * radius, type: 'stitch' });
+        stitches.push({ x: c.x, y: c.y, type: 'stitch' });
+        stitches.push({ x: c.x + perpX * radius * 0.85, y: c.y + perpY * radius * 0.85, type: 'stitch' });
+        stitches.push({ x: c.x, y: c.y, type: 'stitch' });
+      } else {
+        // Cross / Star tack
+        for (let k = 0; k < 4; k++) {
+          const a = ang + (k * Math.PI) / 2;
+          stitches.push({ x: c.x + Math.cos(a) * radius, y: c.y + Math.sin(a) * radius, type: 'stitch' });
+          stitches.push({ x: c.x, y: c.y, type: 'stitch' });
+        }
+      }
+    }
+  }
+
+  function generateTextStrokes(obj) {
+    const str = (obj.text || 'SUTA').toUpperCase();
+    const h = Math.max(4, obj.textHeight || 18);
+    const scale = h / 14;
+    const charW = 10.5 * scale;
+    const tracking = (obj.letterSpacing ?? 1.8) * scale;
+    const totalW = Math.max(charW, str.length * (charW + tracking) - tracking);
+    const arcDeg = obj.textArc || 0;
+    const rotRad = ((obj.rotation || 0) * Math.PI) / 180;
+    const ox = obj.x || 0, oy = obj.y || 0;
+
+    const mapPt = (lx, ly) => {
+      // lx in [-totalW/2 .. totalW/2], ly in [-h/2 .. h/2]
+      let x = lx, y = ly;
+      if (Math.abs(arcDeg) > 1) {
+        const arcRad = (arcDeg * Math.PI) / 180;
+        const r = totalW / arcRad;
+        const theta = lx / r;
+        const rr = r - ly;
+        x = Math.sin(theta) * rr;
+        y = r - Math.cos(theta) * rr;
+      }
+      const rp = rotPt({ x, y }, rotRad);
+      return { x: ox + rp.x, y: oy + rp.y };
+    };
+
+    const paths = [];
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === ' ') continue;
+      const glyph = STROKE_FONT[ch];
+      if (!glyph) continue;
+      const xStart = -totalW * 0.5 + i * (charW + tracking);
+      for (const stroke of glyph) {
+        const mapped = stroke.map(([gx, gy]) => mapPt(xStart + gx * scale, gy * scale - h * 0.5));
+        paths.push(mapped);
+      }
+    }
+    return paths;
+  }
+
+  function generateObjectStitches(obj) {
+    const stitches = [];
+    const sequins = [];
+    if (!obj || obj.hidden) return { stitches, sequins, bounds: null, stitchCount: 0, lengthMm: 0 };
+
+    if (obj.type === 'run') {
+      const smooth = buildSmoothPolyline(obj.points, !!obj.closed);
+      emitRun(stitches, smooth, obj.stitchLen || 2.5, obj.runStyle || 'triple', !!obj.closed, true);
+    } else if (obj.type === 'manual') {
+      for (let i = 0; i < obj.points.length; i++) {
+        const p = obj.points[i];
+        stitches.push({ x: p.x, y: p.y, type: (i === 0 || p.jump) ? 'jump' : 'stitch' });
+      }
+    } else if (obj.type === 'satin') {
+      const left = [], right = [];
+      for (let i = 0; i < obj.points.length; i++) {
+        if (i % 2 === 0) left.push(obj.points[i]);
+        else right.push(obj.points[i]);
+      }
+      const pairs = Math.min(left.length, right.length);
+      if (pairs >= 2) {
+        const ls = buildSmoothPolyline(left.slice(0, pairs), false);
+        const rs = buildSmoothPolyline(right.slice(0, pairs), false);
+        emitSatinFromRails(stitches, ls, rs, {
+          spacing: obj.spacing || 0.38,
+          maxSatinLen: obj.maxSatinLen || 8.0,
+          pullComp: obj.pullComp || 0.2,
+          underlay: obj.underlay || 'edge',
+          closed: false,
+        });
+      }
+    } else if (obj.type === 'satin_border') {
+      const smooth = buildSmoothPolyline(obj.points, !!obj.closed);
+      const { left, right } = buildBorderRails(smooth, obj.borderWidth || 2.8, !!obj.closed);
+      emitSatinFromRails(stitches, left, right, {
+        spacing: obj.spacing || 0.38,
+        maxSatinLen: obj.maxSatinLen || 8.0,
+        pullComp: obj.pullComp || 0.2,
+        underlay: obj.underlay || 'edge',
+        closed: !!obj.closed,
+      });
+    } else if (obj.type === 'tatami') {
+      emitTatami(stitches, obj.points, obj.holes || [], {
+        spacing: obj.spacing || 0.42,
+        stitchLen: obj.stitchLen || 4.0,
+        stagger: obj.stagger ?? 0.33,
+        angle: obj.angle || 0,
+        pullComp: obj.pullComp || 0.2,
+        underlay: obj.underlay || 'both',
+      });
+    } else if (obj.type === 'sequin') {
+      emitSequin(stitches, sequins, obj);
+    } else if (obj.type === 'text') {
+      const paths = generateTextStrokes(obj);
+      const style = obj.textStyle || 'satin_border';
+      for (const path of paths) {
+        if (path.length < 2) continue;
+        if (style === 'satin_border') {
+          const { left, right } = buildBorderRails(path, obj.borderWidth || 1.9, false);
+          emitSatinFromRails(stitches, left, right, {
+            spacing: obj.spacing || 0.38,
+            maxSatinLen: obj.maxSatinLen || 7.5,
+            pullComp: obj.pullComp || 0.15,
+            underlay: 'center',
+            closed: false,
+          });
+        } else {
+          emitRun(stitches, path, obj.stitchLen || 2.0, style, false, true);
+        }
+      }
+    }
+
+    // Compute bounds & stitch length
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let lengthMm = 0, stitchCount = 0;
+    for (let i = 0; i < stitches.length; i++) {
+      const s = stitches[i];
+      if (s.x < minX) minX = s.x;
+      if (s.y < minY) minY = s.y;
+      if (s.x > maxX) maxX = s.x;
+      if (s.y > maxY) maxY = s.y;
+      if (s.type === 'stitch') {
+        stitchCount++;
+        if (i > 0) lengthMm += dist(stitches[i - 1], s);
+      }
+    }
+    // Fallback to outline bounds if empty
+    if (!isFinite(minX) && obj.points && obj.points.length) {
+      const b = polygonBounds(obj.points);
+      minX = b.minX; minY = b.minY; maxX = b.maxX; maxY = b.maxY;
+    }
+
+    return {
+      stitches,
+      sequins,
+      bounds: isFinite(minX) ? { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 } : null,
+      stitchCount,
+      lengthMm,
+    };
+  }
+
+  // Cache map id -> computed stitches
+  const stitchCache = new Map();
+
+  function recomputeObject(obj) {
+    const res = generateObjectStitches(obj);
+    stitchCache.set(obj.id, res);
+    return res;
+  }
+
+  function recomputeAll() {
+    stitchCache.clear();
+    let totalStitches = 0, totalJumps = 0, colors = 0, lengthMm = 0;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let lastColor = null;
+    const flat = [];
+
+    for (const obj of state.objects) {
+      const res = recomputeObject(obj);
+      if (obj.hidden || res.stitches.length === 0) continue;
+      if (lastColor !== null && lastColor.toLowerCase() !== obj.color.toLowerCase()) {
+        colors++;
+        flat.push({ x: res.stitches[0].x, y: res.stitches[0].y, type: 'color', color: obj.color, objId: obj.id });
+      }
+      lastColor = obj.color;
+      totalStitches += res.stitchCount;
+      lengthMm += res.lengthMm;
+      if (res.bounds) {
+        minX = Math.min(minX, res.bounds.minX);
+        minY = Math.min(minY, res.bounds.minY);
+        maxX = Math.max(maxX, res.bounds.maxX);
+        maxY = Math.max(maxY, res.bounds.maxY);
+      }
+      for (const s of res.stitches) {
+        if (s.type === 'jump') totalJumps++;
+        flat.push({ x: s.x, y: s.y, type: s.type, color: obj.color, objId: obj.id });
+      }
+    }
+
+    state.simFlatStitches = flat;
+    state.stats = {
+      stitches: totalStitches,
+      jumps: totalJumps,
+      colors: lastColor ? colors + 1 : 0,
+      colorChanges: colors,
+      width: isFinite(minX) ? maxX - minX : 0,
+      height: isFinite(minY) ? maxY - minY : 0,
+      minX: isFinite(minX) ? minX : 0,
+      minY: isFinite(minY) ? minY : 0,
+      maxX: isFinite(maxX) ? maxX : 0,
+      maxY: isFinite(maxY) ? maxY : 0,
+      lengthMm,
+    };
+
+    const scrub = document.getElementById('simScrub');
+    if (scrub) {
+      scrub.max = Math.max(1, flat.length - 1);
+      if (state.simCursor >= flat.length) {
+        state.simCursor = Math.max(0, flat.length - 1);
+        state.simFloat = state.simCursor;
+      }
+    }
+    updateStatusUI();
+  }
+
+  /* =========================================================================
+     7. REAL BINARY TAJIMA .DST ENCODER & DECODER
+  ========================================================================= */
+  function encodeDSTDelta(dx, dy, flags = 0) {
+    // dx, dy in [-121..121] (0.1mm units). Bit 0x80 = Jump, 0x40 = Color change.
+    let b0 = 0, b1 = 0, b2 = 0x03 | flags;
+    let x = Math.round(dx);
+    let y = Math.round(dy);
+
+    if (y > 40) { b2 |= 0x04; y -= 81; }
+    if (y < -40) { b2 |= 0x08; y += 81; }
+    if (y > 13) { b1 |= 0x04; y -= 27; }
+    if (y < -13) { b1 |= 0x08; y += 27; }
+    if (y > 4) { b0 |= 0x04; y -= 9; }
+    if (y < -4) { b0 |= 0x08; y += 9; }
+    if (y > 1) { b1 |= 0x01; y -= 3; }
+    if (y < -1) { b1 |= 0x02; y += 3; }
+    if (y > 0) { b0 |= 0x01; y -= 1; }
+    if (y < 0) { b0 |= 0x02; y += 1; }
+
+    if (x > 40) { b2 |= 0x20; x -= 81; }
+    if (x < -40) { b2 |= 0x10; x += 81; }
+    if (x > 13) { b1 |= 0x20; x -= 27; }
+    if (x < -13) { b1 |= 0x10; x += 27; }
+    if (x > 4) { b0 |= 0x20; x -= 9; }
+    if (x < -4) { b0 |= 0x10; x += 9; }
+    if (x > 1) { b1 |= 0x80; x -= 3; }
+    if (x < -1) { b1 |= 0x40; x += 3; }
+    if (x > 0) { b0 |= 0x80; x -= 1; }
+    if (x < 0) { b0 |= 0x40; x += 1; }
+
+    return [b0, b1, b2];
+  }
+
+  function decodeDSTRecord(b0, b1, b2) {
+    let x = 0, y = 0;
+    if (b0 & 0x01) y += 1;
+    if (b0 & 0x02) y -= 1;
+    if (b0 & 0x04) y += 9;
+    if (b0 & 0x08) y -= 9;
+    if (b0 & 0x10) x -= 9;
+    if (b0 & 0x20) x += 9;
+    if (b0 & 0x40) x -= 1;
+    if (b0 & 0x80) x += 1;
+    if (b1 & 0x01) y += 3;
+    if (b1 & 0x02) y -= 3;
+    if (b1 & 0x04) y += 27;
+    if (b1 & 0x08) y -= 27;
+    if (b1 & 0x10) x -= 27;
+    if (b1 & 0x20) x += 27;
+    if (b1 & 0x40) x -= 3;
+    if (b1 & 0x80) x += 3;
+    if (b2 & 0x04) y += 81;
+    if (b2 & 0x08) y -= 81;
+    if (b2 & 0x10) x -= 81;
+    if (b2 & 0x20) x += 81;
+
+    const isEnd = b2 === 0xF3;
+    const isColor = !isEnd && (b2 & 0xC3) === 0xC3;
+    const isJump = !isEnd && !isColor && (b2 & 0x80) !== 0;
+    return { dx: x, dy: y, isEnd, isColor, isJump };
+  }
+
+  function buildDSTBinary() {
+    const records = [];
+    const flat = state.simFlatStitches;
+    if (!flat.length) return null;
+
+    // Center design coordinates in DST space; DST uses Y-up (invert CAD Y!)
+    const cx = (state.stats.minX + state.stats.maxX) * 0.5;
+    const cy = (state.stats.minY + state.stats.maxY) * 0.5;
+    let curX = 0, curY = 0; // in 0.1 mm
+    let plusX = 0, minusX = 0, plusY = 0, minusY = 0;
+    let stitchCount = 0, colorChanges = 0;
+
+    const pushMove = (tx, ty, isJump) => {
+      let remX = tx - curX;
+      let remY = ty - curY;
+      while (Math.abs(remX) > 121 || Math.abs(remY) > 121) {
+        const sx = clamp(remX, -121, 121);
+        const sy = clamp(remY, -121, 121);
+        records.push(...encodeDSTDelta(sx, sy, 0x80)); // split long moves as jumps
+        curX += sx; curY += sy;
+        remX -= sx; remY -= sy;
+      }
+      if (remX !== 0 || remY !== 0 || !isJump) {
+        records.push(...encodeDSTDelta(remX, remY, isJump ? 0x80 : 0x00));
+        curX += remX; curY += remY;
+      }
+      if (curX > plusX) plusX = curX;
+      if (curX < minusX) minusX = curX;
+      if (curY > plusY) plusY = curY;
+      if (curY < minusY) minusY = curY;
+    };
+
+    for (let i = 0; i < flat.length; i++) {
+      const s = flat[i];
+      if (s.type === 'color') {
+        records.push(0x00, 0x00, 0xC3);
+        colorChanges++;
+        continue;
+      }
+      const tx = Math.round((s.x - cx) * 10);
+      const ty = Math.round(-(s.y - cy) * 10); // Invert Y for DST!
+      if (s.type === 'jump') {
+        // Auto-trim marker: 3 tiny jump steps if moving far
+        if (Math.hypot(tx - curX, ty - curY) > 35 && i > 0) {
+          records.push(...encodeDSTDelta(0, 0, 0x80));
+          records.push(...encodeDSTDelta(0, 0, 0x80));
+        }
+        pushMove(tx, ty, true);
+      } else {
+        pushMove(tx, ty, false);
+        stitchCount++;
+      }
+    }
+
+    // End of pattern
+    records.push(0x00, 0x00, 0xF3);
+
+    const padNum = (v, w) => String(Math.abs(Math.round(v))).padStart(w, '0').slice(-w);
+    const label = (state.designName || 'SUTACRAFT').replace(/[^A-Za-z0-9_ -]/g, '').slice(0, 16).padEnd(16, ' ');
+    const headerLines = [
+      `LA:${label}\r`,
+      `ST:${padNum(stitchCount + colorChanges, 7)}\r`,
+      `CO:${padNum(colorChanges, 3)}\r`,
+      `+X:${padNum(plusX, 5)}\r`,
+      `-X:${padNum(Math.abs(minusX), 5)}\r`,
+      `+Y:${padNum(plusY, 5)}\r`,
+      `-Y:${padNum(Math.abs(minusY), 5)}\r`,
+      `AX:+00000\r`,
+      `AY:+00000\r`,
+      `MX:+00000\r`,
+      `MY:+00000\r`,
+      `PD:******\r`,
+    ];
+    const headerStr = headerLines.join('').padEnd(511, ' ');
+    const out = new Uint8Array(512 + records.length);
+    for (let i = 0; i < 511; i++) out[i] = headerStr.charCodeAt(i);
+    out[511] = 0x1A;
+    for (let i = 0; i < records.length; i++) out[512 + i] = records[i];
+    return out;
+  }
+
+  function importDSTBuffer(arrayBuffer, filename) {
+    const bytes = new Uint8Array(arrayBuffer);
+    if (bytes.length < 515) { toast('Invalid DST file'); return; }
+    let x = 0, y = 0;
+    let colorIdx = 0;
+    const chunks = [{ color: THREAD_COLORS[0], points: [] }];
+    let jumpPending = false;
+    for (let i = 512; i + 2 < bytes.length; i += 3) {
+      const rec = decodeDSTRecord(bytes[i], bytes[i + 1], bytes[i + 2]);
+      if (rec.isEnd) break;
+      x += rec.dx;
+      y += rec.dy;
+      if (rec.isColor) {
+        colorIdx = (colorIdx + 1) % THREAD_COLORS.length;
+        chunks.push({ color: THREAD_COLORS[colorIdx], points: [] });
+        jumpPending = true;
+        continue;
+      }
+      if (rec.isJump) {
+        jumpPending = true;
+        continue;
+      }
+      chunks[chunks.length - 1].points.push({ x: x / 10, y: -y / 10, jump: jumpPending, curve: false });
+      jumpPending = false;
+    }
+
+    pushHistory();
+    state.objects = [];
+    state.designName = (filename || 'IMPORTED').replace(/\.dst$/i, '').slice(0, 16);
+    document.getElementById('designNameInput').value = state.designName;
+    chunks.forEach((ch, idx) => {
+      if (ch.points.length < 2) return;
+      state.objects.push({
+        id: uid('dst'),
+        name: `DST Layer ${idx + 1}`,
+        type: 'manual',
+        color: ch.color,
+        points: ch.points,
+        hidden: false,
+        locked: false,
+      });
+    });
+    state.selectedIds = [];
+    recomputeAll();
+    fitDesignToView();
+    renderAllUI();
+    saveAuto();
+    toast(`Imported DST: ${state.stats.stitches.toLocaleString()} stitches`);
+  }
+
+  /* =========================================================================
+     8. HISTORY (UNDO / REDO) & AUTO-SAVE
+  ========================================================================= */
+  function snapshotObjects() {
+    return JSON.stringify(state.objects);
+  }
+
+  function pushHistory() {
+    if (state.historyIdx < state.history.length - 1) {
+      state.history = state.history.slice(0, state.historyIdx + 1);
+    }
+    state.history.push(snapshotObjects());
+    if (state.history.length > 60) state.history.shift();
+    state.historyIdx = state.history.length - 1;
+    updateUndoButtons();
+  }
+
+  function undo() {
+    if (state.historyIdx <= 0) return;
+    state.historyIdx--;
+    state.objects = JSON.parse(state.history[state.historyIdx]);
+    state.selectedIds = state.selectedIds.filter((id) => state.objects.some((o) => o.id === id));
+    recomputeAll();
+    renderAllUI();
+    saveAuto();
+    updateUndoButtons();
+    toast('Undo');
+  }
+
+  function redo() {
+    if (state.historyIdx >= state.history.length - 1) return;
+    state.historyIdx++;
+    state.objects = JSON.parse(state.history[state.historyIdx]);
+    state.selectedIds = state.selectedIds.filter((id) => state.objects.some((o) => o.id === id));
+    recomputeAll();
+    renderAllUI();
+    saveAuto();
+    updateUndoButtons();
+    toast('Redo');
+  }
+
+  function updateUndoButtons() {
+    document.getElementById('btnUndo').disabled = state.historyIdx <= 0;
+    document.getElementById('btnRedo').disabled = state.historyIdx >= state.history.length - 1;
+  }
+
+  function saveAuto() {
+    try {
+      const payload = {
+        designName: state.designName,
+        hoopW: state.hoopW,
+        hoopH: state.hoopH,
+        objects: state.objects,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) { /* ignore storage quota errors */ }
+  }
+
+  /* =========================================================================
+     9. SAMPLE ROYAL LOTUS EMBLEM (Shows off Tatami, Satin, Run, Sequin, Text)
+  ========================================================================= */
+  function loadDemoDesign() {
+    const objs = [];
+
+    // Outer double-ring hoop medallion (Satin Border circle)
+    objs.push({
+      id: uid('ring'),
+      name: 'Gold Border',
+      type: 'satin_border',
+      color: '#f59e0b',
+      points: makeEllipseNodes(0, -6, 46, 46, 0, 16),
+      closed: true,
+      borderWidth: 2.8,
+      spacing: 0.40,
+      maxSatinLen: 8.0,
+      underlay: 'edge',
+      pullComp: 0.22,
+      hidden: false, locked: false,
+    });
+
+    // Subtle Triple Run inner accent ring
+    objs.push({
+      id: uid('inring'),
+      name: 'Inner Accent',
+      type: 'run',
+      runStyle: 'triple',
+      color: '#eab308',
+      points: makeEllipseNodes(0, -6, 40.5, 40.5, 0, 16),
+      closed: true,
+      stitchLen: 2.4,
+      hidden: false, locked: false,
+    });
+
+    // Shimmering Sequin Wreath (around lower half)
+    const seqPts = [];
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI * 0.14 + (i / 10) * Math.PI * 0.72;
+      seqPts.push({ x: Math.cos(a) * 35.5, y: -6 + Math.sin(a) * 35.5, curve: true });
+    }
+    objs.push({
+      id: uid('seq'),
+      name: 'Sequin Arc',
+      type: 'sequin',
+      color: '#f8fafc',
+      points: seqPts,
+      closed: false,
+      sequinMode: 'path',
+      sequinSize: 4.5,
+      sequinSpacing: 7.4,
+      sequinFix: 'v',
+      hidden: false, locked: false,
+    });
+
+    // Two Emerald Leaves (Tatami Fill)
+    const makePetal = (cx, cy, len, wid, angleDeg) => {
+      const rad = (angleDeg * Math.PI) / 180;
+      const local = [
+        { x: 0, y: 0, curve: false },
+        { x: wid * 0.65, y: -len * 0.36, curve: true },
+        { x: wid * 0.38, y: -len * 0.78, curve: true },
+        { x: 0, y: -len, curve: false },
+        { x: -wid * 0.38, y: -len * 0.78, curve: true },
+        { x: -wid * 0.65, y: -len * 0.36, curve: true },
+      ];
+      return local.map((p) => {
+        const rp = rotPt(p, rad);
+        return { x: cx + rp.x, y: cy + rp.y, curve: p.curve };
+      });
+    };
+
+    objs.push({
+      id: uid('leafL'),
+      name: 'Leaf Left',
+      type: 'tatami',
+      color: '#16a34a',
+      points: makePetal(-5, 10, 29, 13, -72),
+      holes: [],
+      spacing: 0.48,
+      stitchLen: 4.2,
+      stagger: 0.33,
+      angle: 20,
+      underlay: 'edge',
+      pullComp: 0.2,
+      hidden: false, locked: false,
+    });
+
+    objs.push({
+      id: uid('leafR'),
+      name: 'Leaf Right',
+      type: 'tatami',
+      color: '#16a34a',
+      points: makePetal(5, 10, 29, 13, 72),
+      holes: [],
+      spacing: 0.48,
+      stitchLen: 4.2,
+      stagger: 0.33,
+      angle: -20,
+      underlay: 'edge',
+      pullComp: 0.2,
+      hidden: false, locked: false,
+    });
+
+    // Side Lotus Petals (Tatami)
+    objs.push({
+      id: uid('pL'),
+      name: 'Petal Left',
+      type: 'tatami',
+      color: '#ec4899',
+      points: makePetal(-2, 10, 31, 16, -42),
+      holes: [],
+      spacing: 0.44,
+      stitchLen: 4.0,
+      stagger: 0.33,
+      angle: 48,
+      underlay: 'edge',
+      pullComp: 0.22,
+      hidden: false, locked: false,
+    });
+    objs.push({
+      id: uid('pR'),
+      name: 'Petal Right',
+      type: 'tatami',
+      color: '#ec4899',
+      points: makePetal(2, 10, 31, 16, 42),
+      holes: [],
+      spacing: 0.44,
+      stitchLen: 4.0,
+      stagger: 0.33,
+      angle: 132,
+      underlay: 'edge',
+      pullComp: 0.22,
+      hidden: false, locked: false,
+    });
+
+    // Center Lotus Petal with decorative Hole cutout (Tatami)
+    objs.push({
+      id: uid('pC'),
+      name: 'Center Petal',
+      type: 'tatami',
+      color: '#be123c',
+      points: makePetal(0, 12, 38, 19, 0),
+      holes: [makeEllipseNodes(0, -10, 3.6, 5.2, 0, 10)],
+      spacing: 0.42,
+      stitchLen: 3.8,
+      stagger: 0.33,
+      angle: 90,
+      underlay: 'edge',
+      pullComp: 0.22,
+      hidden: false, locked: false,
+    });
+
+    // Center Hole Jewel (Gold Satin Column!)
+    objs.push({
+      id: uid('jewel'),
+      name: 'Petal Jewel',
+      type: 'satin_border',
+      color: '#f59e0b',
+      points: makeEllipseNodes(0, -10, 4.0, 5.6, 0, 12),
+      closed: true,
+      borderWidth: 1.6,
+      spacing: 0.38,
+      maxSatinLen: 7.0,
+      underlay: 'center',
+      pullComp: 0.15,
+      hidden: false, locked: false,
+    });
+
+    // Center Satin Stem/Base (Input A alternating rails)
+    objs.push({
+      id: uid('stem'),
+      name: 'Lotus Crown',
+      type: 'satin',
+      color: '#f59e0b',
+      points: [
+        { x: -16, y: 12, curve: false }, { x: -16, y: 14.2, curve: false },
+        { x: -7, y: 14.5, curve: true }, { x: -7, y: 17.5, curve: true },
+        { x: 0, y: 15.2, curve: true }, { x: 0, y: 18.8, curve: true },
+        { x: 7, y: 14.5, curve: true }, { x: 7, y: 17.5, curve: true },
+        { x: 16, y: 12, curve: false }, { x: 16, y: 14.2, curve: false },
+      ],
+      spacing: 0.36,
+      maxSatinLen: 8.0,
+      underlay: 'center',
+      pullComp: 0.2,
+      hidden: false, locked: false,
+    });
+
+    // Embroidered Text "SUTA"
+    objs.push({
+      id: uid('txt'),
+      name: 'Text: SUTA',
+      type: 'text',
+      text: 'SUTA',
+      color: '#f8fafc',
+      x: 0,
+      y: 53,
+      textHeight: 15,
+      letterSpacing: 3.2,
+      borderWidth: 2.1,
+      textStyle: 'satin_border',
+      textArc: 0,
+      rotation: 0,
+      spacing: 0.38,
+      maxSatinLen: 7.5,
+      pullComp: 0.15,
+      hidden: false, locked: false,
+    });
+
+    state.designName = 'SUTACRAFT_LOTUS';
+    document.getElementById('designNameInput').value = state.designName;
+    state.objects = objs;
+    state.selectedIds = [];
+    state.history = [snapshotObjects()];
+    state.historyIdx = 0;
+    recomputeAll();
+    updateUndoButtons();
+    fitDesignToView();
+    renderAllUI();
+    saveAuto();
+  }
+
+  /* =========================================================================
+     10. CANVAS RENDERING (High-DPI TrueView 3D Thread + Rulers + Gizmos)
+  ========================================================================= */
+  const canvas = document.getElementById('cadCanvas');
+  const ctx = canvas.getContext('2d');
+  const rulerTop = document.getElementById('rulerTop');
+  const rtCtx = rulerTop.getContext('2d');
+  const rulerLeft = document.getElementById('rulerLeft');
+  const rlCtx = rulerLeft.getContext('2d');
+  const canvasWrap = document.getElementById('canvasWrap');
+
+  let viewW = 600, viewH = 400, dpr = 1;
+
+  function worldToScreen(wx, wy) {
+    return {
+      x: viewW * 0.5 + (wx - state.camX) * state.zoom,
+      y: viewH * 0.5 + (wy - state.camY) * state.zoom,
+    };
+  }
+
+  function screenToWorld(sx, sy) {
+    let x = state.camX + (sx - viewW * 0.5) / state.zoom;
+    let y = state.camY + (sy - viewH * 0.5) / state.zoom;
+    return { x, y };
+  }
+
+  function maybeSnap(pt) {
+    if (!state.snapToGrid) return pt;
+    const g = state.gridSize;
+    return { x: Math.round(pt.x / g) * g, y: Math.round(pt.y / g) * g };
+  }
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvasWrap.getBoundingClientRect();
+    viewW = Math.max(100, rect.width);
+    viewH = Math.max(100, rect.height);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    rulerTop.width = Math.round(viewW * dpr);
+    rulerTop.height = Math.round(20 * dpr);
+    rulerLeft.width = Math.round(20 * dpr);
+    rulerLeft.height = Math.round(viewH * dpr);
+    render();
+  }
+
+  // Color luminance helpers for TrueView 3D twisted thread shading
+  const shadeCache = new Map();
+  function shadeHex(hex, amt) {
+    const key = hex + '|' + amt;
+    if (shadeCache.has(key)) return shadeCache.get(key);
+    let c = hex.replace('#', '');
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    const num = parseInt(c, 16);
+    let r = (num >> 16) & 255;
+    let g = (num >> 8) & 255;
+    let b = num & 255;
+    if (amt > 0) {
+      r = Math.round(r + (255 - r) * amt);
+      g = Math.round(g + (255 - g) * amt);
+      b = Math.round(b + (255 - b) * amt);
+    } else {
+      const f = 1 + amt;
+      r = Math.round(r * f);
+      g = Math.round(g * f);
+      b = Math.round(b * f);
+    }
+    const out = `rgb(${clamp(r,0,255)},${clamp(g,0,255)},${clamp(b,0,255)})`;
+    shadeCache.set(key, out);
+    return out;
+  }
+
+  function renderRulers() {
+    const bg = '#161a21';
+    rtCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rlCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rtCtx.fillStyle = bg; rtCtx.fillRect(0, 0, viewW, 20);
+    rlCtx.fillStyle = bg; rlCtx.fillRect(0, 0, 20, viewH);
+
+    // Choose nice mm tick step
+    const pxPerMm = state.zoom;
+    let step = 10;
+    if (pxPerMm < 0.8) step = 100;
+    else if (pxPerMm < 1.8) step = 50;
+    else if (pxPerMm < 3.5) step = 20;
+    else if (pxPerMm < 8) step = 10;
+    else if (pxPerMm < 18) step = 5;
+    else step = 1;
+
+    const tl = screenToWorld(0, 0);
+    const br = screenToWorld(viewW, viewH);
+
+    rtCtx.strokeStyle = '#4a5568';
+    rtCtx.fillStyle = '#8c9ab0';
+    rtCtx.font = '9px ui-monospace, monospace';
+    rtCtx.lineWidth = 1;
+    rtCtx.beginPath();
+    const startX = Math.floor(tl.x / step) * step;
+    for (let x = startX; x <= br.x; x += step) {
+      const sx = Math.round(worldToScreen(x, 0).x) + 0.5;
+      if (sx < 0) continue;
+      rtCtx.moveTo(sx, 11); rtCtx.lineTo(sx, 20);
+      if (sx > 6) rtCtx.fillText(String(x), sx + 2, 9);
+    }
+    rtCtx.stroke();
+
+    rlCtx.strokeStyle = '#4a5568';
+    rlCtx.fillStyle = '#8c9ab0';
+    rlCtx.font = '9px ui-monospace, monospace';
+    rlCtx.lineWidth = 1;
+    rlCtx.beginPath();
+    const startY = Math.floor(tl.y / step) * step;
+    for (let y = startY; y <= br.y; y += step) {
+      const sy = Math.round(worldToScreen(0, y).y) + 0.5;
+      rlCtx.moveTo(11, sy); rlCtx.lineTo(20, sy);
+      rlCtx.save();
+      rlCtx.translate(9, sy - 2);
+      rlCtx.rotate(-Math.PI / 2);
+      rlCtx.fillText(String(y), 0, 0);
+      rlCtx.restore();
+    }
+    rlCtx.stroke();
+
+    // Cursor tick indicator
+    const h = worldToScreen(state.hoverWorld.x, state.hoverWorld.y);
+    rtCtx.fillStyle = '#f59e0b'; rtCtx.fillRect(h.x - 1, 0, 2, 20);
+    rlCtx.fillStyle = '#f59e0b'; rlCtx.fillRect(0, h.y - 1, 20, 2);
+  }
+
+  function renderThreadSegments(stitches, color, limit = Infinity, alpha = 1) {
+    const n = Math.min(stitches.length, limit);
+    if (n < 2) return;
+    const z = state.zoom;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    if (state.showTrueView) {
+      const threadW = clamp(z * 0.34, 0.9, 5.2);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Build stitch path helper for fast 3-pass cylindrical thread shading
+      const trace = () => {
+        ctx.beginPath();
+        let moved = false;
+        for (let i = 0; i < n; i++) {
+          const s = stitches[i];
+          const p = worldToScreen(s.x, s.y);
+          if (s.type === 'jump' || s.type === 'color' || !moved) {
+            ctx.moveTo(p.x, p.y);
+            moved = true;
+          } else {
+            ctx.lineTo(p.x, p.y);
+          }
+        }
+      };
+
+      // Pass 1: Soft dark shadow underneath thread (gives real 3D height!)
+      ctx.save();
+      ctx.translate(0.55, 0.85);
+      ctx.strokeStyle = shadeHex(color, -0.58);
+      ctx.lineWidth = threadW * 1.12;
+      trace();
+      ctx.stroke();
+      ctx.restore();
+
+      // Pass 2: Main thread body
+      ctx.strokeStyle = color;
+      ctx.lineWidth = threadW;
+      trace();
+      ctx.stroke();
+
+      // Pass 3: Specular silk highlight center line
+      if (z >= 1.6 && alpha >= 0.8) {
+        ctx.save();
+        ctx.strokeStyle = shadeHex(color, 0.42);
+        ctx.lineWidth = Math.max(0.5, threadW * 0.30);
+        ctx.globalAlpha = alpha * 0.72;
+        trace();
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      // Crisp wireframe stitch lines
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const s = stitches[i];
+        const p = worldToScreen(s.x, s.y);
+        if (s.type === 'jump' || s.type === 'color' || i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+
+    // Optional Jump connectors
+    if (state.showConnectors) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.38)';
+      ctx.lineWidth = 0.9;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 1; i < n; i++) {
+        const s = stitches[i];
+        if (s.type === 'jump') {
+          const a = worldToScreen(stitches[i - 1].x, stitches[i - 1].y);
+          const b = worldToScreen(s.x, s.y);
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Optional Needle penetration dots
+    if (state.showNeedlePts && z >= 2.2) {
+      ctx.fillStyle = state.showTrueView ? 'rgba(0,0,0,0.48)' : '#e2e8f0';
+      const r = clamp(z * 0.08, 1.0, 2.0);
+      for (let i = 0; i < n; i++) {
+        const s = stitches[i];
+        if (s.type === 'stitch') {
+          const p = worldToScreen(s.x, s.y);
+          ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderSequins(sequins) {
+    if (!sequins || !sequins.length) return;
+    for (const q of sequins) {
+      const p = worldToScreen(q.x, q.y);
+      const r = (q.size * 0.5) * state.zoom;
+      if (r < 1.5) continue;
+      const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.1, p.x, p.y, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.45, '#fde68a');
+      grad.addColorStop(0.85, '#b45309');
+      grad.addColorStop(1, '#78350f');
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+
+      // Center hole
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(1, r * 0.18), 0, Math.PI * 2);
+      ctx.fillStyle = '#1f2937';
+      ctx.fill();
+    }
+  }
+
+  function getSelectionBounds() {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const id of state.selectedIds) {
+      const obj = state.objects.find((o) => o.id === id);
+      if (!obj) continue;
+      const cached = stitchCache.get(id);
+      const b = cached && cached.bounds ? cached.bounds : (obj.points && obj.points.length ? polygonBounds(obj.points) : null);
+      if (!b) continue;
+      minX = Math.min(minX, b.minX); minY = Math.min(minY, b.minY);
+      maxX = Math.max(maxX, b.maxX); maxY = Math.max(maxY, b.maxY);
+    }
+    return isFinite(minX) ? { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 } : null;
+  }
+
+  function getTransformHandles(b) {
+    const tl = worldToScreen(b.minX, b.minY);
+    const br = worldToScreen(b.maxX, b.maxY);
+    const mx = (tl.x + br.x) * 0.5;
+    const my = (tl.y + br.y) * 0.5;
+    return [
+      { key: 'nw', x: tl.x, y: tl.y },
+      { key: 'n', x: mx, y: tl.y },
+      { key: 'ne', x: br.x, y: tl.y },
+      { key: 'e', x: br.x, y: my },
+      { key: 'se', x: br.x, y: br.y },
+      { key: 's', x: mx, y: br.y },
+      { key: 'sw', x: tl.x, y: br.y },
+      { key: 'w', x: tl.x, y: my },
+      { key: 'rot', x: mx, y: tl.y - 24 },
+    ];
+  }
+
+  function render() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fab = FABRIC_COLORS[state.fabricIndex];
+    ctx.fillStyle = fab.hex;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // 1. Reference Background Image
+    if (state.refImage && state.refImage.visible && state.refImage.img) {
+      const ri = state.refImage;
+      const p = worldToScreen(ri.x - ri.wMm / 2, ri.y - ri.hMm / 2);
+      ctx.save();
+      ctx.globalAlpha = ri.opacity;
+      ctx.drawImage(ri.img, p.x, p.y, ri.wMm * state.zoom, ri.hMm * state.zoom);
+      ctx.restore();
+    }
+
+    // 2. Grid
+    if (state.showGrid) {
+      const g = state.gridSize;
+      const tl = screenToWorld(0, 0);
+      const br = screenToWorld(viewW, viewH);
+      const step = (g * state.zoom < 8) ? g * 5 : g;
+      ctx.strokeStyle = fab.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = Math.floor(tl.x / step) * step; x <= br.x; x += step) {
+        const sx = Math.round(worldToScreen(x, 0).x) + 0.5;
+        ctx.moveTo(sx, 0); ctx.lineTo(sx, viewH);
+      }
+      for (let y = Math.floor(tl.y / step) * step; y <= br.y; y += step) {
+        const sy = Math.round(worldToScreen(0, y).y) + 0.5;
+        ctx.moveTo(0, sy); ctx.lineTo(viewW, sy);
+      }
+      ctx.stroke();
+
+      // Origin crosshair
+      const org = worldToScreen(0, 0);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(org.x - 14, org.y); ctx.lineTo(org.x + 14, org.y);
+      ctx.moveTo(org.x, org.y - 14); ctx.lineTo(org.x, org.y + 14);
+      ctx.stroke();
+    }
+
+    // 3. Hoop Frame
+    {
+      const hw = state.hoopW * 0.5, hh = state.hoopH * 0.5;
+      const tl = worldToScreen(-hw, -hh);
+      const br = worldToScreen(hw, hh);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.72)';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillText(`HOOP ${state.hoopW}×${state.hoopH}mm`, tl.x + 6, tl.y - 5);
+      ctx.restore();
+    }
+
+    // 4. Embroidery Objects (either full view or Stitch Simulator mode!)
+    if (state.simOpen) {
+      const flat = state.simFlatStitches;
+      const limit = clamp(state.simCursor, 0, flat.length);
+      // Draw sequins for objects whose stitches have started
+      const seenObjIds = new Set();
+      for (let i = 0; i < limit; i++) {
+        if (flat[i].objId) seenObjIds.add(flat[i].objId);
+      }
+      for (const obj of state.objects) {
+        if (obj.hidden || obj.type !== 'sequin' || !seenObjIds.has(obj.id)) continue;
+        const cached = stitchCache.get(obj.id);
+        if (cached) renderSequins(cached.sequins);
+      }
+      // Dimmed ghost of future stitches (pass alpha explicitly so specular pass doesn't reset it!)
+      let fstart = limit;
+      while (fstart < flat.length) {
+        const col = flat[fstart].color;
+        let fend = fstart + 1;
+        while (fend < flat.length && flat[fend].color === col && flat[fend].type !== 'color') fend++;
+        renderThreadSegments(flat.slice(fstart, fend), col, Infinity, 0.14);
+        fstart = fend;
+      }
+      // Sewn stitches up to cursor
+      let start = 0;
+      while (start < limit) {
+        const col = flat[start].color;
+        let end = start + 1;
+        while (end < limit && flat[end].color === col && flat[end].type !== 'color') end++;
+        renderThreadSegments(flat.slice(start, end), col, Infinity, 1.0);
+        start = end;
+      }
+
+      // Active needle indicator
+      if (flat[limit]) {
+        const np = worldToScreen(flat[limit].x, flat[limit].y);
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(np.x, np.y, 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(np.x - 16, np.y); ctx.lineTo(np.x + 16, np.y);
+        ctx.moveTo(np.x, np.y - 16); ctx.lineTo(np.x, np.y + 16);
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(np.x, np.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else {
+      for (const obj of state.objects) {
+        if (obj.hidden) continue;
+        const cached = stitchCache.get(obj.id);
+        if (!cached) continue;
+        if (obj.type === 'sequin') {
+          renderSequins(cached.sequins);
+        }
+        renderThreadSegments(cached.stitches, obj.color);
+      }
+    }
+
+    // 5. Selection Bounding Box & Handles (Select tool)
+    if (state.activeTool === 'select' && state.selectedIds.length > 0 && !state.simOpen) {
+      const b = getSelectionBounds();
+      if (b) {
+        const tl = worldToScreen(b.minX, b.minY);
+        const br = worldToScreen(b.maxX, b.maxY);
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        ctx.setLineDash([]);
+
+        // Rotation stem
+        const mx = (tl.x + br.x) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(mx, tl.y);
+        ctx.lineTo(mx, tl.y - 24);
+        ctx.stroke();
+
+        const handles = getTransformHandles(b);
+        for (const h of handles) {
+          ctx.fillStyle = h.key === 'rot' ? '#14b8a6' : '#12151a';
+          ctx.strokeStyle = h.key === 'rot' ? '#fff' : '#f59e0b';
+          ctx.lineWidth = 1.5;
+          if (h.key === 'rot') {
+            ctx.beginPath(); ctx.arc(h.x, h.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.fillRect(h.x - 4, h.y - 4, 8, 8);
+            ctx.strokeRect(h.x - 4, h.y - 4, 8, 8);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // 6. Reshape Node Overlay (Reshape tool)
+    if (state.activeTool === 'reshape' && state.selectedIds.length === 1 && !state.simOpen) {
+      const obj = state.objects.find((o) => o.id === state.selectedIds[0]);
+      if (obj && obj.points) {
+        ctx.save();
+        // Draw control polyline
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.3;
+        if (obj.type === 'satin') {
+          // Left rail & right rail
+          for (let parity = 0; parity < 2; parity++) {
+            ctx.beginPath();
+            ctx.strokeStyle = parity === 0 ? '#38bdf8' : '#fb7185';
+            let first = true;
+            for (let i = parity; i < obj.points.length; i += 2) {
+              const p = worldToScreen(obj.points[i].x, obj.points[i].y);
+              if (first) { ctx.moveTo(p.x, p.y); first = false; } else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        } else {
+          const smooth = buildSmoothPolyline(obj.points, !!obj.closed);
+          ctx.beginPath();
+          smooth.forEach((pt, idx) => {
+            const p = worldToScreen(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          });
+          if (obj.closed) ctx.closePath();
+          ctx.stroke();
+        }
+
+        // Draw holes outlines
+        if (obj.holes) {
+          ctx.strokeStyle = '#fb7185';
+          for (const hole of obj.holes) {
+            const hs = buildSmoothPolyline(hole, true);
+            ctx.beginPath();
+            hs.forEach((pt, i) => {
+              const p = worldToScreen(pt.x, pt.y);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+
+        // Stitch angle handle for Tatami Fill!
+        if (obj.type === 'tatami') {
+          const b = polygonBounds(obj.points);
+          const angRad = ((obj.angle || 0) * Math.PI) / 180;
+          const len = Math.max(12, Math.min(b.w, b.h) * 0.42);
+          const a = worldToScreen(b.cx - Math.cos(angRad) * len, b.cy - Math.sin(angRad) * len);
+          const c = worldToScreen(b.cx + Math.cos(angRad) * len, b.cy + Math.sin(angRad) * len);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath(); ctx.arc(a.x, a.y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(c.x, c.y, 5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Draw editable nodes (Square = Corner, Circle = Curve)
+        const drawNode = (pt, col = '#38bdf8') => {
+          const p = worldToScreen(pt.x, pt.y);
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          if (pt.curve) {
+            ctx.beginPath(); ctx.arc(p.x, p.y, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.fillRect(p.x - 4, p.y - 4, 8, 8);
+            ctx.strokeRect(p.x - 4, p.y - 4, 8, 8);
+          }
+        };
+        obj.points.forEach((pt, idx) => drawNode(pt, obj.type === 'satin' && idx % 2 === 1 ? '#fb7185' : '#38bdf8'));
+        if (obj.holes) obj.holes.forEach((h) => h.forEach((pt) => drawNode(pt, '#fb7185')));
+        ctx.restore();
+      }
+    }
+
+    // 7. Live Drawing Preview
+    if (state.drawingPts.length > 0) {
+      ctx.save();
+      const previewPts = [...state.drawingPts, { x: state.hoverWorld.x, y: state.hoverWorld.y, curve: state.drawNextCurve }];
+
+      if (state.activeTool === 'satin') {
+        // Show alternating rail preview
+        const l = [], r = [];
+        previewPts.forEach((pt, i) => (i % 2 === 0 ? l : r).push(pt));
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.beginPath();
+        l.forEach((pt, i) => { const p = worldToScreen(pt.x, pt.y); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); });
+        ctx.stroke();
+        ctx.strokeStyle = '#fb7185';
+        ctx.beginPath();
+        r.forEach((pt, i) => { const p = worldToScreen(pt.x, pt.y); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); });
+        ctx.stroke();
+        // Rungs
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        for (let i = 0; i < Math.min(l.length, r.length); i++) {
+          const a = worldToScreen(l[i].x, l[i].y);
+          const b = worldToScreen(r[i].x, r[i].y);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        const closed = state.activeTool === 'tatami' || state.activeTool === 'hole';
+        const smooth = buildSmoothPolyline(previewPts, closed && previewPts.length >= 3);
+        ctx.strokeStyle = state.activeTool === 'hole' ? '#fb7185' : state.activeColor;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        smooth.forEach((pt, i) => {
+          const p = worldToScreen(pt.x, pt.y);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        if (closed && smooth.length >= 3) ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw placed nodes
+      state.drawingPts.forEach((pt, idx) => {
+        const p = worldToScreen(pt.x, pt.y);
+        ctx.fillStyle = pt.curve ? '#38bdf8' : '#f59e0b';
+        if (state.activeTool === 'satin' && idx % 2 === 1) ctx.fillStyle = '#fb7185';
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 1.3;
+        if (pt.curve) {
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillRect(p.x - 4, p.y - 4, 8, 8); ctx.strokeRect(p.x - 4, p.y - 4, 8, 8);
+        }
+      });
+      ctx.restore();
+    }
+
+    // 8. Live Shape Drag Preview (Rect / Ellipse / Measure)
+    if (state.dragState && (state.dragState.mode === 'ellipse' || state.dragState.mode === 'rect')) {
+      const ds = state.dragState;
+      const a = ds.startW, b = ds.curW;
+      let x1 = a.x, y1 = a.y, x2 = b.x, y2 = b.y;
+      if (state.shiftDown) {
+        const s = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+        x2 = x1 + Math.sign(x2 - x1 || 1) * s;
+        y2 = y1 + Math.sign(y2 - y1 || 1) * s;
+      }
+      const p1 = worldToScreen(x1, y1), p2 = worldToScreen(x2, y2);
+      ctx.save();
+      ctx.strokeStyle = state.activeColor;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      if (ds.mode === 'rect') {
+        ctx.strokeRect(Math.min(p1.x, p2.x), Math.min(p1.y, p2.y), Math.abs(p2.x - p1.x), Math.abs(p2.y - p1.y));
+      } else {
+        ctx.beginPath();
+        ctx.ellipse((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, Math.abs(p2.x - p1.x) / 2, Math.abs(p2.y - p1.y) / 2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fff';
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText(`${Math.abs(x2 - x1).toFixed(1)} × ${Math.abs(y2 - y1).toFixed(1)} mm`, Math.max(p1.x, p2.x) + 6, Math.max(p1.y, p2.y));
+      ctx.restore();
+    }
+
+    // 9. Measure Tape Overlay
+    if (state.measurePts) {
+      const a = worldToScreen(state.measurePts[0].x, state.measurePts[0].y);
+      const b = worldToScreen(state.measurePts[1].x, state.measurePts[1].y);
+      const d = dist(state.measurePts[0], state.measurePts[1]);
+      const ang = (Math.atan2(state.measurePts[1].y - state.measurePts[0].y, state.measurePts[1].x - state.measurePts[0].x) * 180) / Math.PI;
+      ctx.save();
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.fillStyle = '#14b8a6';
+      ctx.beginPath(); ctx.arc(a.x, a.y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill();
+      const label = `${d.toFixed(2)} mm  (${ang.toFixed(1)}°)`;
+      ctx.font = 'bold 12px ui-monospace, monospace';
+      const tw = ctx.measureText(label).width;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 14;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.fillRect(mx - tw / 2 - 6, my - 11, tw + 12, 18);
+      ctx.fillStyle = '#5eead4';
+      ctx.fillText(label, mx - tw / 2, my + 2);
+      ctx.restore();
+    }
+
+    renderRulers();
+  }
+
+  /* =========================================================================
+     11. HIT TESTING & INTERACTION (Keyboard + Mouse + Touch)
+  ========================================================================= */
+  function hitTestObject(wx, wy) {
+    const tol = 5 / state.zoom;
+    for (let i = state.objects.length - 1; i >= 0; i--) {
+      const obj = state.objects[i];
+      if (obj.hidden || obj.locked) continue;
+      const cached = stitchCache.get(obj.id);
+      if (cached && cached.bounds) {
+        const b = cached.bounds;
+        if (wx < b.minX - tol || wx > b.maxX + tol || wy < b.minY - tol || wy > b.maxY + tol) continue;
+      }
+      // Accurate test for Tatami polygon
+      if (obj.type === 'tatami' && obj.points.length >= 3) {
+        const poly = buildSmoothPolyline(obj.points, true);
+        if (pointInPolygon({ x: wx, y: wy }, poly)) return obj;
+      }
+      // Distance to stitch segment or outline points
+      if (cached && cached.stitches && cached.stitches.length > 0) {
+        const step = Math.max(1, Math.floor(cached.stitches.length / 400));
+        for (let k = 0; k < cached.stitches.length; k += step) {
+          const s = cached.stitches[k];
+          if (Math.hypot(s.x - wx, s.y - wy) <= tol + 1.8) return obj;
+        }
+      }
+      if (obj.type === 'text' && cached && cached.bounds) {
+        return obj;
+      }
+    }
+    return null;
+  }
+
+  function hitTestNode(obj, sx, sy) {
+    if (obj.type === 'tatami' && obj.points.length >= 3) {
+      const b = polygonBounds(obj.points);
+      const angRad = ((obj.angle || 0) * Math.PI) / 180;
+      const len = Math.max(12, Math.min(b.w, b.h) * 0.42);
+      const a = worldToScreen(b.cx - Math.cos(angRad) * len, b.cy - Math.sin(angRad) * len);
+      const c = worldToScreen(b.cx + Math.cos(angRad) * len, b.cy + Math.sin(angRad) * len);
+      if (Math.hypot(sx - a.x, sy - a.y) < 10 || Math.hypot(sx - c.x, sy - c.y) < 10) {
+        return { kind: 'angle', cx: b.cx, cy: b.cy };
+      }
+    }
+    for (let i = 0; i < obj.points.length; i++) {
+      const p = worldToScreen(obj.points[i].x, obj.points[i].y);
+      if (Math.hypot(sx - p.x, sy - p.y) < 10) return { kind: 'main', index: i };
+    }
+    if (obj.holes) {
+      for (let hi = 0; hi < obj.holes.length; hi++) {
+        for (let i = 0; i < obj.holes[hi].length; i++) {
+          const p = worldToScreen(obj.holes[hi][i].x, obj.holes[hi][i].y);
+          if (Math.hypot(sx - p.x, sy - p.y) < 10) return { kind: 'hole', holeIdx: hi, index: i };
+        }
+      }
+    }
+    return null;
+  }
+
+  function shiftObject(obj, dx, dy) {
+    if (obj.type === 'text') {
+      obj.x += dx; obj.y += dy;
+    } else if (obj.points) {
+      for (const p of obj.points) { p.x += dx; p.y += dy; }
+      if (obj.holes) for (const h of obj.holes) for (const p of h) { p.x += dx; p.y += dy; }
+    }
+  }
+
+  function scaleObject(obj, cx, cy, sx, sy) {
+    if (obj.type === 'text') {
+      obj.x = cx + (obj.x - cx) * sx;
+      obj.y = cy + (obj.y - cy) * sy;
+      obj.textHeight = clamp(obj.textHeight * Math.abs(sy), 4, 150);
+    } else if (obj.points) {
+      for (const p of obj.points) {
+        p.x = cx + (p.x - cx) * sx;
+        p.y = cy + (p.y - cy) * sy;
+      }
+      if (obj.holes) for (const h of obj.holes) for (const p of h) {
+        p.x = cx + (p.x - cx) * sx;
+        p.y = cy + (p.y - cy) * sy;
+      }
+    }
+  }
+
+  function rotateObject(obj, cx, cy, rad) {
+    if (obj.type === 'text') {
+      const rp = rotPt({ x: obj.x - cx, y: obj.y - cy }, rad);
+      obj.x = cx + rp.x; obj.y = cy + rp.y;
+      obj.rotation = (obj.rotation || 0) + (rad * 180) / Math.PI;
+    } else if (obj.points) {
+      for (const p of obj.points) {
+        const rp = rotPt({ x: p.x - cx, y: p.y - cy }, rad);
+        p.x = cx + rp.x; p.y = cy + rp.y;
+      }
+      if (obj.holes) for (const h of obj.holes) for (const p of h) {
+        const rp = rotPt({ x: p.x - cx, y: p.y - cy }, rad);
+        p.x = cx + rp.x; p.y = cy + rp.y;
+      }
+      if (obj.type === 'tatami') {
+        obj.angle = Math.round(((obj.angle || 0) + (rad * 180) / Math.PI) % 180 + 180) % 180;
+      }
+    }
+  }
+
+  function flipSelected(axis) {
+    const b = getSelectionBounds();
+    if (!b) return;
+    pushHistory();
+    for (const id of state.selectedIds) {
+      const obj = state.objects.find((o) => o.id === id);
+      if (!obj || obj.locked) continue;
+      scaleObject(obj, b.cx, b.cy, axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1);
+    }
+    recomputeAll();
+    renderAllUI();
+    saveAuto();
+  }
+
+  const DRAWING_TOOLS = new Set(['run', 'satin', 'satin_border', 'tatami', 'hole', 'manual', 'sequin']);
+
+  function finishDrawing() {
+    const pts = state.drawingPts;
+    const tool = state.activeTool;
+    if (pts.length === 0) return;
+
+    if (tool === 'hole') {
+      if (pts.length < 3) { toast('Need at least 3 points for a hole'); return; }
+      const target = state.objects.find((o) => o.id === state.selectedIds[0] && o.type === 'tatami');
+      if (!target) { toast('Select a Tatami Fill object first!'); return; }
+      pushHistory();
+      if (!target.holes) target.holes = [];
+      target.holes.push(pts.map((p) => ({ ...p })));
+      state.drawingPts = [];
+      recomputeAll();
+      renderAllUI();
+      saveAuto();
+      updateDrawBar();
+      toast('Hole punched inside Tatami Fill!');
+      return;
+    }
+
+    const minPts = (tool === 'satin') ? 4 : (tool === 'tatami' ? 3 : 2);
+    if (pts.length < minPts) {
+      toast(`Need at least ${minPts} points`);
+      return;
+    }
+
+    pushHistory();
+    const d = state.defaults;
+    let obj;
+    if (tool === 'run') {
+      obj = {
+        id: uid('run'), name: `Run ${state.objects.length + 1}`, type: 'run',
+        color: state.activeColor, points: pts, closed: false,
+        runStyle: d.runStyle, stitchLen: d.stitchLen, hidden: false, locked: false,
+      };
+    } else if (tool === 'satin') {
+      obj = {
+        id: uid('sat'), name: `Satin ${state.objects.length + 1}`, type: 'satin',
+        color: state.activeColor, points: pts,
+        spacing: d.satinSpacing, maxSatinLen: d.satinMaxLen,
+        underlay: d.satinUnderlay, pullComp: d.pullComp, hidden: false, locked: false,
+      };
+    } else if (tool === 'satin_border') {
+      obj = {
+        id: uid('brd'), name: `Satin Border ${state.objects.length + 1}`, type: 'satin_border',
+        color: state.activeColor, points: pts, closed: false,
+        borderWidth: d.satinBorderW, spacing: d.satinSpacing, maxSatinLen: d.satinMaxLen,
+        underlay: d.satinUnderlay, pullComp: d.pullComp, hidden: false, locked: false,
+      };
+    } else if (tool === 'tatami') {
+      obj = {
+        id: uid('tat'), name: `Tatami ${state.objects.length + 1}`, type: 'tatami',
+        color: state.activeColor, points: pts, holes: [],
+        spacing: d.tatamiSpacing, stitchLen: d.tatamiLen, stagger: d.tatamiStagger,
+        angle: d.tatamiAngle, underlay: d.tatamiUnderlay, pullComp: d.pullComp,
+        hidden: false, locked: false,
+      };
+    } else if (tool === 'manual') {
+      obj = {
+        id: uid('man'), name: `Manual ${state.objects.length + 1}`, type: 'manual',
+        color: state.activeColor, points: pts, hidden: false, locked: false,
+      };
+    } else if (tool === 'sequin') {
+      obj = {
+        id: uid('seq'), name: `Sequin ${state.objects.length + 1}`, type: 'sequin',
+        color: state.activeColor, points: pts, closed: d.sequinMode === 'fill',
+        sequinMode: d.sequinMode, sequinSize: d.sequinSize,
+        sequinSpacing: d.sequinSpacing, sequinFix: d.sequinFix,
+        hidden: false, locked: false,
+      };
+    }
+
+    state.objects.push(obj);
+    state.selectedIds = [obj.id];
+    state.drawingPts = [];
+    recomputeAll();
+    renderAllUI();
+    saveAuto();
+    updateDrawBar();
+    toast(`${obj.name} (${(stitchCache.get(obj.id)?.stitchCount || 0).toLocaleString()} st)`);
+  }
+
+  function cancelDrawing() {
+    state.drawingPts = [];
+    state.dragState = null;
+    updateDrawBar();
+    render();
+  }
+
+  function updateDrawBar() {
+    const bar = document.getElementById('drawActions');
+    const show = DRAWING_TOOLS.has(state.activeTool) && state.drawingPts.length > 0;
+    bar.classList.toggle('visible', show);
+    document.getElementById('drawNodeCount').textContent = `${state.drawingPts.length} pts`;
+    document.getElementById('btnDrawCurveMode').classList.toggle('active', state.drawNextCurve);
+  }
+
+  // Pointer Events on Canvas
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { sx: e.clientX - rect.left, sy: e.clientY - rect.top };
+  }
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const { sx, sy } = getPointerPos(e);
+    const rawW = screenToWorld(sx, sy);
+    const w = maybeSnap(rawW);
+    state.hoverWorld = w;
+
+    // Panning via Middle button, Space+Left, or Pan tool
+    if (e.button === 1 || state.spaceDown || state.activeTool === 'pan') {
+      state.dragState = { mode: 'pan', startX: sx, startY: sy, camX: state.camX, camY: state.camY };
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    // Measure tool
+    if (state.activeTool === 'measure') {
+      state.measurePts = [w, w];
+      state.dragState = { mode: 'measure' };
+      canvas.setPointerCapture(e.pointerId);
+      render();
+      return;
+    }
+
+    // Text placement
+    if (state.activeTool === 'text' && e.button === 0) {
+      state.pendingTextPos = w;
+      openModal('textModal');
+      return;
+    }
+
+    // Shape Drag tools
+    if ((state.activeTool === 'ellipse' || state.activeTool === 'rect') && e.button === 0) {
+      state.dragState = { mode: state.activeTool, startW: w, curW: w };
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    // Digitizing Path / Column / Fill / Hole / Sequin / Manual tools
+    if (DRAWING_TOOLS.has(state.activeTool)) {
+      if (e.button === 0 || e.button === 2) {
+        const isCurve = (e.button === 2) || state.drawNextCurve;
+        state.drawingPts.push({
+          x: w.x,
+          y: w.y,
+          curve: state.activeTool === 'manual' ? false : isCurve,
+          jump: state.activeTool === 'manual' && state.shiftDown,
+        });
+        updateDrawBar();
+        render();
+      }
+      return;
+    }
+
+    // Reshape Tool
+    if (state.activeTool === 'reshape') {
+      let obj = state.objects.find((o) => o.id === state.selectedIds[0]);
+      if (!obj || obj.locked) {
+        const hit = hitTestObject(rawW.x, rawW.y);
+        if (hit) { state.selectedIds = [hit.id]; renderAllUI(); }
+        return;
+      }
+      const nh = hitTestNode(obj, sx, sy);
+      if (nh) {
+        if (e.button === 2 && nh.kind !== 'angle') {
+          // Toggle sharp <-> curve
+          pushHistory();
+          const pt = nh.kind === 'main' ? obj.points[nh.index] : obj.holes[nh.holeIdx][nh.index];
+          pt.curve = !pt.curve;
+          recomputeObject(obj);
+          recomputeAll();
+          render();
+          saveAuto();
+          return;
+        }
+        pushHistory();
+        state.dragState = { mode: 'node', objId: obj.id, hit: nh };
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+      // Clicked another object? Select it
+      const hitObj = hitTestObject(rawW.x, rawW.y);
+      if (hitObj) { state.selectedIds = [hitObj.id]; renderAllUI(); }
+      return;
+    }
+
+    // Select / Transform Tool
+    if (state.activeTool === 'select' && e.button === 0) {
+      // Check transform handles first
+      if (state.selectedIds.length > 0) {
+        const b = getSelectionBounds();
+        if (b) {
+          for (const h of getTransformHandles(b)) {
+            if (Math.hypot(sx - h.x, sy - h.y) <= 10) {
+              pushHistory();
+              const orig = state.objects
+                .filter((o) => state.selectedIds.includes(o.id))
+                .map((o) => JSON.parse(JSON.stringify(o)));
+              state.dragState = {
+                mode: h.key === 'rot' ? 'rotate' : 'scale',
+                handle: h.key,
+                bounds: b,
+                startW: rawW,
+                startAng: Math.atan2(rawW.y - b.cy, rawW.x - b.cx),
+                orig,
+              };
+              canvas.setPointerCapture(e.pointerId);
+              return;
+            }
+          }
+        }
+      }
+
+      const hit = hitTestObject(rawW.x, rawW.y);
+      if (hit) {
+        if (state.shiftDown) {
+          const idx = state.selectedIds.indexOf(hit.id);
+          if (idx >= 0) state.selectedIds.splice(idx, 1);
+          else state.selectedIds.push(hit.id);
+        } else if (!state.selectedIds.includes(hit.id)) {
+          state.selectedIds = [hit.id];
+        }
+        pushHistory();
+        state.dragState = {
+          mode: 'move',
+          lastW: rawW,
+        };
+        canvas.setPointerCapture(e.pointerId);
+        renderAllUI();
+      } else {
+        state.selectedIds = [];
+        renderAllUI();
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const { sx, sy } = getPointerPos(e);
+    const rawW = screenToWorld(sx, sy);
+    const w = maybeSnap(rawW);
+    state.hoverWorld = w;
+
+    document.getElementById('stX').textContent = w.x.toFixed(1);
+    document.getElementById('stY').textContent = w.y.toFixed(1);
+
+    if (state.dragState) {
+      const ds = state.dragState;
+      if (ds.mode === 'pan') {
+        state.camX = ds.camX - (sx - ds.startX) / state.zoom;
+        state.camY = ds.camY - (sy - ds.startY) / state.zoom;
+      } else if (ds.mode === 'measure') {
+        state.measurePts = [state.measurePts[0], w];
+      } else if (ds.mode === 'ellipse' || ds.mode === 'rect') {
+        ds.curW = w;
+      } else if (ds.mode === 'move') {
+        const dx = rawW.x - ds.lastW.x;
+        const dy = rawW.y - ds.lastW.y;
+        for (const id of state.selectedIds) {
+          const obj = state.objects.find((o) => o.id === id);
+          if (obj && !obj.locked) shiftObject(obj, dx, dy);
+        }
+        ds.lastW = rawW;
+        recomputeAll();
+      } else if (ds.mode === 'node') {
+        const obj = state.objects.find((o) => o.id === ds.objId);
+        if (obj) {
+          if (ds.hit.kind === 'angle') {
+            const ang = Math.round(((Math.atan2(w.y - ds.hit.cy, w.x - ds.hit.cx) * 180) / Math.PI + 180) % 180);
+            obj.angle = ang;
+          } else if (ds.hit.kind === 'main') {
+            obj.points[ds.hit.index].x = w.x;
+            obj.points[ds.hit.index].y = w.y;
+          } else if (ds.hit.kind === 'hole') {
+            obj.holes[ds.hit.holeIdx][ds.hit.index].x = w.x;
+            obj.holes[ds.hit.holeIdx][ds.hit.index].y = w.y;
+          }
+          recomputeAll();
+        }
+      } else if (ds.mode === 'scale') {
+        const b = ds.bounds;
+        const origMap = new Map(ds.orig.map((o) => [o.id, o]));
+        const anchorX = ds.handle.includes('w') ? b.maxX : (ds.handle.includes('e') ? b.minX : b.cx);
+        const anchorY = ds.handle.includes('n') ? b.maxY : (ds.handle.includes('s') ? b.minY : b.cy);
+        let sxF = 1, syF = 1;
+        if (ds.handle.includes('e') || ds.handle.includes('w')) {
+          const ow = Math.max(1, b.w);
+          const nw = Math.abs(rawW.x - anchorX);
+          sxF = Math.max(0.08, nw / ow);
+        }
+        if (ds.handle.includes('n') || ds.handle.includes('s')) {
+          const oh = Math.max(1, b.h);
+          const nh = Math.abs(rawW.y - anchorY);
+          syF = Math.max(0.08, nh / oh);
+        }
+        if (state.shiftDown && (ds.handle.length === 2)) {
+          const u = Math.max(sxF, syF); sxF = u; syF = u;
+        }
+        for (const id of state.selectedIds) {
+          const idx = state.objects.findIndex((o) => o.id === id);
+          if (idx < 0) continue;
+          const clone = JSON.parse(JSON.stringify(origMap.get(id)));
+          scaleObject(clone, anchorX, anchorY, sxF, syF);
+          state.objects[idx] = clone;
+        }
+        recomputeAll();
+      } else if (ds.mode === 'rotate') {
+        const b = ds.bounds;
+        const ang = Math.atan2(rawW.y - b.cy, rawW.x - b.cx) - ds.startAng;
+        const origMap = new Map(ds.orig.map((o) => [o.id, o]));
+        for (const id of state.selectedIds) {
+          const idx = state.objects.findIndex((o) => o.id === id);
+          if (idx < 0) continue;
+          const clone = JSON.parse(JSON.stringify(origMap.get(id)));
+          rotateObject(clone, b.cx, b.cy, ang);
+          state.objects[idx] = clone;
+        }
+        recomputeAll();
+      }
+      render();
+      return;
+    }
+
+    render();
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!state.dragState) return;
+    const ds = state.dragState;
+    if (ds.mode === 'ellipse' || ds.mode === 'rect') {
+      let x1 = ds.startW.x, y1 = ds.startW.y, x2 = ds.curW.x, y2 = ds.curW.y;
+      if (state.shiftDown) {
+        const s = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+        x2 = x1 + Math.sign(x2 - x1 || 1) * s;
+        y2 = y1 + Math.sign(y2 - y1 || 1) * s;
+      }
+      if (Math.abs(x2 - x1) > 1 && Math.abs(y2 - y1) > 1) {
+        pushHistory();
+        const pts = ds.mode === 'rect'
+          ? makeRectNodes(x1, y1, x2, y2)
+          : makeEllipseNodes((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2, 0, 14);
+        const fm = state.defaults.shapeFill;
+        const base = {
+          id: uid(ds.mode),
+          name: `${ds.mode === 'rect' ? 'Rect' : 'Ellipse'} ${state.objects.length + 1}`,
+          color: state.activeColor,
+          points: pts,
+          closed: true,
+          hidden: false, locked: false,
+        };
+        let obj;
+        if (fm === 'tatami') {
+          obj = { ...base, type: 'tatami', holes: [], spacing: state.defaults.tatamiSpacing, stitchLen: state.defaults.tatamiLen, stagger: state.defaults.tatamiStagger, angle: state.defaults.tatamiAngle, underlay: state.defaults.tatamiUnderlay, pullComp: state.defaults.pullComp };
+        } else if (fm === 'satin_border') {
+          obj = { ...base, type: 'satin_border', borderWidth: state.defaults.satinBorderW, spacing: state.defaults.satinSpacing, maxSatinLen: state.defaults.satinMaxLen, underlay: state.defaults.satinUnderlay, pullComp: state.defaults.pullComp };
+        } else {
+          obj = { ...base, type: 'run', runStyle: fm === 'triple' ? 'triple' : 'single', stitchLen: state.defaults.stitchLen };
+        }
+        state.objects.push(obj);
+        state.selectedIds = [obj.id];
+        recomputeAll();
+        renderAllUI();
+        saveAuto();
+      }
+    } else if (ds.mode === 'move' || ds.mode === 'scale' || ds.mode === 'rotate' || ds.mode === 'node') {
+      renderAllUI();
+      saveAuto();
+    }
+    state.dragState = null;
+    render();
+  });
+
+  // Mouse Wheel Zoom anchored on cursor
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const { sx, sy } = getPointerPos(e);
+    const before = screenToWorld(sx, sy);
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    state.zoom = clamp(state.zoom * factor, 0.35, 32);
+    const after = screenToWorld(sx, sy);
+    state.camX += before.x - after.x;
+    state.camY += before.y - after.y;
+    updateStatusUI();
+    render();
+  }, { passive: false });
+
+  // Double-click finishes drawing
+  canvas.addEventListener('dblclick', () => {
+    if (DRAWING_TOOLS.has(state.activeTool) && state.drawingPts.length >= 2) {
+      // Remove duplicate last click node if added just before dblclick
+      if (state.drawingPts.length > 2) {
+        const a = state.drawingPts[state.drawingPts.length - 1];
+        const b = state.drawingPts[state.drawingPts.length - 2];
+        if (dist(a, b) < 1.0) state.drawingPts.pop();
+      }
+      finishDrawing();
+    }
+  });
+
+  // Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    const key = e.key.toLowerCase();
+
+    if (key === ' ') { state.spaceDown = true; canvas.style.cursor = 'grab'; e.preventDefault(); return; }
+    if (key === 'shift') { state.shiftDown = true; }
+
+    if (e.ctrlKey || e.metaKey) {
+      if (key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+      if (key === 'y' || (key === 'z' && e.shiftKey)) { e.preventDefault(); redo(); return; }
+      if (key === 'd') { e.preventDefault(); duplicateSelected(); return; }
+      if (key === 's') { e.preventDefault(); downloadProjectJSON(); return; }
+      if (key === 'a') { e.preventDefault(); selectAll(); return; }
+      if (key === 'n') { e.preventDefault(); newBlankDesign(); return; }
+    }
+
+    if (key === 'enter' && state.drawingPts.length > 0) { e.preventDefault(); finishDrawing(); return; }
+    if (key === 'backspace' && state.drawingPts.length > 0) { e.preventDefault(); state.drawingPts.pop(); updateDrawBar(); render(); return; }
+    if (key === 'escape') {
+      if (state.drawingPts.length > 0) cancelDrawing();
+      else { closeAllModals(); setTool('select'); }
+      return;
+    }
+    if ((key === 'delete' || key === 'backspace') && state.selectedIds.length > 0) {
+      e.preventDefault(); deleteSelected(); return;
+    }
+
+    if (e.shiftKey && key === 't') { toggleTrueView(); return; }
+    if (e.shiftKey && key === 's') { toggleSimulator(); return; }
+
+    // Tool shortcuts
+    const toolMap = {
+      v: 'select', r: 'reshape', l: 'run', a: 'satin', c: 'satin_border',
+      f: 'tatami', h: 'hole', m: 'manual', q: 'sequin', t: 'text',
+      o: 'ellipse', b: 'rect', k: 'measure', p: 'pan',
+    };
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && toolMap[key]) {
+      setTool(toolMap[key]);
+      return;
+    }
+    if (key === 'g') { state.showGrid = !state.showGrid; render(); syncToggles(); }
+    if (key === 'j') { state.showConnectors = !state.showConnectors; render(); syncToggles(); }
+    if (key === '.') { state.showNeedlePts = !state.showNeedlePts; render(); syncToggles(); }
+    if (key === 'd' && state.refImage) { state.refImage.visible = !state.refImage.visible; render(); renderRefImgUI(); }
+    if (key === '+' || key === '=') { zoomBy(1.22); }
+    if (key === '-') { zoomBy(1 / 1.22); }
+    if (key === '0') { fitHoopToView(); }
+    if (key === '?') { openModal('helpModal'); }
+    if (key === 'tab') { e.preventDefault(); toggleInspector(); }
+    if (key === 'arrowleft' && state.simOpen) { stepSim(-1); }
+    if (key === 'arrowright' && state.simOpen) { stepSim(1); }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.key === ' ') { state.spaceDown = false; updateCursor(); }
+    if (e.key === 'Shift') { state.shiftDown = false; }
+  });
+
+  /* =========================================================================
+     12. VIEW & ACTION HELPERS
+  ========================================================================= */
+  function zoomBy(factor) {
+    state.zoom = clamp(state.zoom * factor, 0.35, 32);
+    updateStatusUI();
+    render();
+  }
+
+  function fitHoopToView() {
+    const margin = 48;
+    const zx = (viewW - margin) / state.hoopW;
+    const zy = (viewH - margin) / state.hoopH;
+    state.zoom = clamp(Math.min(zx, zy), 0.4, 16);
+    state.camX = 0;
+    state.camY = 0;
+    updateStatusUI();
+    render();
+  }
+
+  function fitDesignToView() {
+    if (state.stats.width < 1 || state.stats.height < 1) { fitHoopToView(); return; }
+    const pad = 1.28;
+    const zx = viewW / (state.stats.width * pad);
+    const zy = viewH / (state.stats.height * pad);
+    state.zoom = clamp(Math.min(zx, zy), 0.5, 16);
+    state.camX = (state.stats.minX + state.stats.maxX) * 0.5;
+    state.camY = (state.stats.minY + state.stats.maxY) * 0.5;
+    updateStatusUI();
+    render();
+  }
+
+  function centerDesignInHoop() {
+    if (!state.objects.length) return;
+    pushHistory();
+    const dx = -(state.stats.minX + state.stats.maxX) * 0.5;
+    const dy = -(state.stats.minY + state.stats.maxY) * 0.5;
+    for (const o of state.objects) shiftObject(o, dx, dy);
+    recomputeAll();
+    fitDesignToView();
+    renderAllUI();
+    saveAuto();
+    toast('Centered in hoop');
+  }
+
+  function updateCursor() {
+    const t = state.activeTool;
+    if (state.spaceDown || t === 'pan') canvas.style.cursor = 'grab';
+    else if (t === 'select' || t === 'reshape') canvas.style.cursor = 'default';
+    else canvas.style.cursor = 'crosshair';
+  }
+
+  function setTool(tool) {
+    if (state.activeTool !== tool && state.drawingPts.length > 0) state.drawingPts = [];
+    state.activeTool = tool;
+    state.measurePts = null;
+    document.querySelectorAll('#toolbar .tool-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tool === tool);
+    });
+    const h = I18N[state.lang].hints[tool] || [tool, ''];
+    document.getElementById('hintToolName').textContent = h[0];
+    document.getElementById('hintText').textContent = h[1];
+    updateCursor();
+    updateDrawBar();
+    renderPropsPanel();
+    render();
+  }
+
+  function duplicateSelected() {
+    if (!state.selectedIds.length) return;
+    pushHistory();
+    const newIds = [];
+    for (const id of state.selectedIds) {
+      const o = state.objects.find((x) => x.id === id);
+      if (!o) continue;
+      const clone = JSON.parse(JSON.stringify(o));
+      clone.id = uid(o.type);
+      clone.name = o.name + ' copy';
+      shiftObject(clone, 6, 6);
+      state.objects.push(clone);
+      newIds.push(clone.id);
+    }
+    state.selectedIds = newIds;
+    recomputeAll();
+    renderAllUI();
+    saveAuto();
+    toast('Duplicated');
+  }
+
+  function deleteSelected() {
+    if (!state.selectedIds.length) return;
+    pushHistory();
+    const set = new Set(state.selectedIds);
+    state.objects = state.objects.filter((o) => !set.has(o.id));
+    state.selectedIds = [];
+    recomputeAll();
+    renderAllUI();
+    saveAuto();
+    toast('Deleted');
+  }
+
+  function selectAll() {
+    state.selectedIds = state.objects.filter((o) => !o.hidden && !o.locked).map((o) => o.id);
+    renderAllUI();
+  }
+
+  function optimizeColorOrder() {
+    if (state.objects.length < 2) return;
+    pushHistory();
+    const order = [];
+    const groups = new Map();
+    for (const o of state.objects) {
+      const k = o.color.toLowerCase();
+      if (!groups.has(k)) { groups.set(k, []); order.push(k); }
+      groups.get(k).push(o);
+    }
+    state.objects = order.flatMap((k) => groups.get(k));
+    recomputeAll();
+    renderAllUI();
+    saveAuto();
+    toast(`Grouped into ${order.length} colors`);
+  }
+
+  function newBlankDesign() {
+    pushHistory();
+    state.objects = [];
+    state.selectedIds = [];
+    state.designName = 'NEW_DESIGN';
+    document.getElementById('designNameInput').value = state.designName;
+    recomputeAll();
+    fitHoopToView();
+    renderAllUI();
+    saveAuto();
+    toast('Blank canvas ready');
+  }
+
+  function toggleTrueView() {
+    state.showTrueView = !state.showTrueView;
+    syncToggles();
+    render();
+  }
+
+  function toggleInspector() {
+    state.inspectorOpen = !state.inspectorOpen;
+    document.getElementById('appRoot').classList.toggle('inspector-collapsed', !state.inspectorOpen);
+    document.getElementById('btnToggleInspector').classList.toggle('active', state.inspectorOpen);
+    setTimeout(resizeCanvas, 20);
+  }
+
+  function syncToggles() {
+    document.getElementById('btnTrueView').classList.toggle('active', state.showTrueView);
+    document.getElementById('btnGrid').classList.toggle('active', state.showGrid);
+    document.getElementById('btnNeedlePts').classList.toggle('active', state.showNeedlePts);
+    document.getElementById('btnConnectors').classList.toggle('active', state.showConnectors);
+    document.getElementById('btnSimulator').classList.toggle('active', state.simOpen);
+  }
+
+  /* =========================================================================
+     13. STITCH SIMULATOR PLAYBACK LOOP
+  ========================================================================= */
+  function toggleSimulator() {
+    state.simOpen = !state.simOpen;
+    document.getElementById('simBar').classList.toggle('visible', state.simOpen);
+    if (state.simOpen) {
+      state.simCursor = 0;
+      state.simFloat = 0;
+      state.simPlaying = true;
+      state.simLastTs = performance.now();
+      document.getElementById('simPlayBtn').textContent = '⏸';
+      requestAnimationFrame(simTick);
+    } else {
+      state.simPlaying = false;
+    }
+    syncToggles();
+    updateSimReadout();
+    render();
+  }
+
+  function simTick(ts) {
+    if (!state.simOpen || !state.simPlaying) return;
+    const dt = Math.min(0.1, (ts - state.simLastTs) / 1000);
+    state.simLastTs = ts;
+    const spd = Number(document.getElementById('simSpeed').value) || 120;
+    state.simFloat += dt * spd;
+    state.simCursor = Math.min(state.simFlatStitches.length - 1, Math.floor(state.simFloat));
+    document.getElementById('simScrub').value = state.simCursor;
+    updateSimReadout();
+    render();
+    if (state.simCursor >= state.simFlatStitches.length - 1) {
+      state.simPlaying = false;
+      document.getElementById('simPlayBtn').textContent = '▶';
+    } else {
+      requestAnimationFrame(simTick);
+    }
+  }
+
+  function stepSim(delta) {
+    state.simPlaying = false;
+    document.getElementById('simPlayBtn').textContent = '▶';
+    state.simCursor = clamp(state.simCursor + delta, 0, Math.max(0, state.simFlatStitches.length - 1));
+    state.simFloat = state.simCursor;
+    document.getElementById('simScrub').value = state.simCursor;
+    updateSimReadout();
+    render();
+  }
+
+  function updateSimReadout() {
+    document.getElementById('simReadout').textContent = `${state.simCursor.toLocaleString()} / ${state.simFlatStitches.length.toLocaleString()}`;
+  }
+
+  /* =========================================================================
+     14. INSPECTOR UI RENDERERS
+  ========================================================================= */
+  function updateStatusUI() {
+    const s = state.stats;
+    document.getElementById('stTotal').textContent = s.stitches.toLocaleString();
+    document.getElementById('stColors').textContent = s.colors;
+    document.getElementById('stDim').textContent = `${s.width.toFixed(1)}×${s.height.toFixed(1)} mm`;
+    const zPct = Math.round(state.zoom * 28); // approx 100% around ~3.5px/mm
+    document.getElementById('stZoom').textContent = `${zPct}%`;
+    document.getElementById('btnZoomFit').textContent = `${zPct}%`;
+    const mins = (s.stitches / 750) + (s.colorChanges * 0.25); // ~750 spm average machine speed
+    document.getElementById('stTime').textContent = mins < 1 ? `${Math.round(mins * 60)}s` : `~${mins.toFixed(1)}m`;
+  }
+
+  function renderPaletteUI() {
+    const wrap = document.getElementById('threadSwatches');
+    wrap.innerHTML = '';
+    for (const hex of THREAD_COLORS) {
+      const b = document.createElement('button');
+      b.className = 'swatch-btn' + (state.activeColor.toLowerCase() === hex.toLowerCase() ? ' active' : '');
+      b.style.background = hex;
+      b.title = hex;
+      b.onclick = () => applyThreadColor(hex);
+      wrap.appendChild(b);
+    }
+    document.getElementById('customColorPicker').value = state.activeColor;
+
+    const fw = document.getElementById('fabricSwatches');
+    fw.innerHTML = '';
+    FABRIC_COLORS.forEach((f, idx) => {
+      const b = document.createElement('button');
+      b.className = 'fab-btn' + (state.fabricIndex === idx ? ' active' : '');
+      b.style.background = f.hex;
+      b.title = f.name + ' fabric';
+      b.onclick = () => { state.fabricIndex = idx; renderPaletteUI(); render(); };
+      fw.appendChild(b);
+    });
+  }
+
+  function applyThreadColor(hex) {
+    state.activeColor = hex;
+    if (state.selectedIds.length > 0) {
+      pushHistory();
+      for (const id of state.selectedIds) {
+        const o = state.objects.find((x) => x.id === id);
+        if (o) o.color = hex;
+      }
+      recomputeAll();
+      renderAllUI();
+      saveAuto();
+    } else {
+      renderPaletteUI();
+    }
+  }
+
+  function mkNumInput(label, val, min, max, step, onChange) {
+    const row = document.createElement('div');
+    row.className = 'prop-row';
+    const lab = document.createElement('label');
+    lab.textContent = label;
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.value = val; inp.min = min; inp.max = max; inp.step = step;
+    inp.addEventListener('change', () => onChange(clamp(parseFloat(inp.value) || min, min, max)));
+    row.append(lab, inp);
+    return row;
+  }
+
+  function mkSelectInput(label, val, options, onChange) {
+    const row = document.createElement('div');
+    row.className = 'prop-row';
+    const lab = document.createElement('label');
+    lab.textContent = label;
+    const sel = document.createElement('select');
+    for (const [v, t] of options) {
+      const op = document.createElement('option');
+      op.value = v; op.textContent = t;
+      if (String(v) === String(val)) op.selected = true;
+      sel.appendChild(op);
+    }
+    sel.addEventListener('change', () => onChange(sel.value));
+    row.append(lab, sel);
+    return row;
+  }
+
+  function renderPropsPanel() {
+    const panel = document.getElementById('tabProps');
+    panel.innerHTML = '';
+
+    const sel = state.objects.find((o) => o.id === state.selectedIds[0]);
+    const isMulti = state.selectedIds.length > 1;
+
+    if (sel && !isMulti) {
+      const cached = stitchCache.get(sel.id);
+      // Header info & actions
+      const secTop = document.createElement('div');
+      secTop.className = 'insp-section';
+      secTop.innerHTML = `<div class="insp-title"><span>${sel.name} (${sel.type.replace('_',' ')})</span><span style="font-family:var(--font-mono);color:var(--accent)">${(cached?.stitchCount||0).toLocaleString()} st</span></div>`;
+      const nameInp = document.createElement('input');
+      nameInp.type = 'text'; nameInp.value = sel.name;
+      nameInp.onchange = () => { sel.name = nameInp.value || sel.name; renderObjectList(); saveAuto(); };
+      secTop.appendChild(nameInp);
+
+      const actRow = document.createElement('div');
+      actRow.className = 'btn-row';
+      const mkBtn = (txt, fn, cls='') => { const b = document.createElement('button'); b.className = 'sm-btn ' + cls; b.textContent = txt; b.onclick = fn; return b; };
+      actRow.append(
+        mkBtn('Flip H', () => flipSelected('x')),
+        mkBtn('Flip V', () => flipSelected('y')),
+        mkBtn('Dup', duplicateSelected),
+        mkBtn('Del', deleteSelected, 'danger')
+      );
+      secTop.appendChild(actRow);
+
+      // Update helper
+      const patch = (key, value) => {
+        pushHistory();
+        sel[key] = value;
+        recomputeAll();
+        renderAllUI();
+        saveAuto();
+      };
+
+      // Type-specific stitch settings
+      const secP = document.createElement('div');
+      secP.className = 'insp-section';
+      secP.innerHTML = `<div class="insp-title">Stitch Parameters</div>`;
+      const grid = document.createElement('div');
+      grid.className = 'prop-grid';
+
+      if (sel.type === 'run') {
+        grid.append(
+          mkSelectInput('Style', sel.runStyle, [['single','Single'],['double','Double'],['triple','Triple (Bean)']], (v) => patch('runStyle', v)),
+          mkNumInput('Length (mm)', sel.stitchLen, 0.8, 8, 0.2, (v) => patch('stitchLen', v)),
+        );
+      } else if (sel.type === 'tatami') {
+        grid.append(
+          mkNumInput('Density (mm)', sel.spacing, 0.24, 2.0, 0.02, (v) => patch('spacing', v)),
+          mkNumInput('Stitch Len', sel.stitchLen, 1.2, 10, 0.2, (v) => patch('stitchLen', v)),
+          mkNumInput('Angle (°)', sel.angle, 0, 180, 5, (v) => patch('angle', v)),
+          mkNumInput('Stagger', sel.stagger, 0, 0.5, 0.05, (v) => patch('stagger', v)),
+          mkNumInput('Pull Comp', sel.pullComp, 0, 1.2, 0.05, (v) => patch('pullComp', v)),
+          mkSelectInput('Underlay', sel.underlay, [['none','None'],['edge','Edge Run'],['lattice','Lattice'],['both','Edge+Lattice']], (v) => patch('underlay', v)),
+        );
+        const holeBtn = mkBtn('+ Add Hole Cutout (H)', () => setTool('hole'));
+        holeBtn.style.gridColumn = 'span 2';
+        grid.appendChild(holeBtn);
+        if (sel.holes && sel.holes.length) {
+          const clrBtn = mkBtn(`Clear ${sel.holes.length} Hole(s)`, () => patch('holes', []), 'danger');
+          clrBtn.style.gridColumn = 'span 2';
+          grid.appendChild(clrBtn);
+        }
+      } else if (sel.type === 'satin' || sel.type === 'satin_border') {
+        if (sel.type === 'satin_border') {
+          grid.append(mkNumInput('Width (mm)', sel.borderWidth, 0.8, 12, 0.2, (v) => patch('borderWidth', v)));
+        }
+        grid.append(
+          mkNumInput('Density (mm)', sel.spacing, 0.22, 1.5, 0.02, (v) => patch('spacing', v)),
+          mkNumInput('Auto-Split', sel.maxSatinLen, 2.5, 14, 0.5, (v) => patch('maxSatinLen', v)),
+          mkNumInput('Pull Comp', sel.pullComp, 0, 1.2, 0.05, (v) => patch('pullComp', v)),
+          mkSelectInput('Underlay', sel.underlay, [['none','None'],['center','Center Run'],['edge','Edge Run'],['zigzag','Zigzag']], (v) => patch('underlay', v)),
+        );
+      } else if (sel.type === 'sequin') {
+        grid.append(
+          mkSelectInput('Mode', sel.sequinMode, [['path','Along Path'],['fill','Area Fill']], (v) => { patch('sequinMode', v); }),
+          mkNumInput('Size (mm)', sel.sequinSize, 2, 12, 0.5, (v) => patch('sequinSize', v)),
+          mkNumInput('Spacing (mm)', sel.sequinSpacing, 1.5, 20, 0.2, (v) => patch('sequinSpacing', v)),
+          mkSelectInput('Fix Stitch', sel.sequinFix, [['single','Single'],['v','V-Tack'],['cross','Star/Cross']], (v) => patch('sequinFix', v)),
+        );
+      } else if (sel.type === 'text') {
+        const tr = document.createElement('div'); tr.className = 'prop-row full';
+        tr.innerHTML = '<label>Text Content</label>';
+        const ti = document.createElement('input'); ti.type = 'text'; ti.value = sel.text;
+        ti.onchange = () => patch('text', ti.value || 'A');
+        tr.appendChild(ti);
+        grid.append(
+          tr,
+          mkNumInput('Height (mm)', sel.textHeight, 5, 120, 1, (v) => patch('textHeight', v)),
+          mkNumInput('Width (mm)', sel.borderWidth, 0.8, 6, 0.2, (v) => patch('borderWidth', v)),
+          mkNumInput('Spacing', sel.letterSpacing, 0, 12, 0.2, (v) => patch('letterSpacing', v)),
+          mkNumInput('Arc (°)', sel.textArc || 0, -180, 180, 5, (v) => patch('textArc', v)),
+          mkSelectInput('Style', sel.textStyle, [['satin_border','Satin'],['triple','Triple Run'],['run','Single Run']], (v) => patch('textStyle', v)),
+          mkNumInput('Rotate (°)', Math.round(sel.rotation || 0), -180, 180, 5, (v) => patch('rotation', v)),
+        );
+      }
+
+      if (sel.type !== 'satin' && sel.type !== 'text' && sel.type !== 'manual') {
+        const toggleClosed = mkBtn(sel.closed ? 'Open Path' : 'Close Path', () => patch('closed', !sel.closed));
+        toggleClosed.style.gridColumn = 'span 2';
+        grid.appendChild(toggleClosed);
+      }
+
+      secP.appendChild(grid);
+      panel.append(secTop, secP);
+    } else if (isMulti) {
+      const sec = document.createElement('div');
+      sec.className = 'insp-section';
+      sec.innerHTML = `<div class="insp-title">${state.selectedIds.length} Objects Selected</div>`;
+      const row = document.createElement('div'); row.className = 'btn-row';
+      row.innerHTML = '';
+      const mkBtn = (txt, fn, cls='') => { const b = document.createElement('button'); b.className = 'sm-btn ' + cls; b.textContent = txt; b.onclick = fn; return b; };
+      row.append(mkBtn('Flip H', () => flipSelected('x')), mkBtn('Flip V', () => flipSelected('y')), mkBtn('Dup', duplicateSelected), mkBtn('Del', deleteSelected, 'danger'));
+      sec.appendChild(row);
+      panel.appendChild(sec);
+    } else {
+      // Active tool defaults!
+      const d = state.defaults;
+      const sec = document.createElement('div');
+      sec.className = 'insp-section';
+      sec.innerHTML = `<div class="insp-title">New Object Defaults</div>`;
+      const grid = document.createElement('div');
+      grid.className = 'prop-grid';
+      grid.append(
+        mkSelectInput('Run Style', d.runStyle, [['single','Single'],['double','Double'],['triple','Triple']], (v) => d.runStyle = v),
+        mkNumInput('Run Len (mm)', d.stitchLen, 0.8, 8, 0.2, (v) => d.stitchLen = v),
+        mkNumInput('Tatami Gap', d.tatamiSpacing, 0.24, 2, 0.02, (v) => d.tatamiSpacing = v),
+        mkNumInput('Tatami Ang°', d.tatamiAngle, 0, 180, 5, (v) => d.tatamiAngle = v),
+        mkNumInput('Satin Gap', d.satinSpacing, 0.22, 1.5, 0.02, (v) => d.satinSpacing = v),
+        mkNumInput('Border W', d.satinBorderW, 0.8, 12, 0.2, (v) => d.satinBorderW = v),
+        mkNumInput('Sequin (mm)', d.sequinSize, 2, 12, 0.5, (v) => d.sequinSize = v),
+        mkSelectInput('Shape Fill', d.shapeFill, [['tatami','Tatami'],['satin_border','Satin'],['triple','Triple Run'],['run','Run']], (v) => d.shapeFill = v),
+      );
+      sec.appendChild(grid);
+      panel.appendChild(sec);
+
+      const quick = document.createElement('div');
+      quick.className = 'insp-section';
+      quick.innerHTML = `<div class="insp-title">Design Summary</div>
+        <div style="color:var(--text-muted);font-size:11px;line-height:1.5">
+          <b>${state.objects.length}</b> objects · <b>${state.stats.stitches.toLocaleString()}</b> stitches<br/>
+          Size: <b>${state.stats.width.toFixed(1)} × ${state.stats.height.toFixed(1)} mm</b><br/>
+          Thread length: <b>${(state.stats.lengthMm / 1000).toFixed(2)} m</b><br/>
+          Jumps/Trims: <b>${state.stats.jumps}</b> · Color Changes: <b>${state.stats.colorChanges || 0}</b>
+        </div>`;
+      panel.appendChild(quick);
+    }
+  }
+
+  function renderObjectList() {
+    const isBn = state.lang === 'bn';
+    const statsEl = document.getElementById('designStats');
+    statsEl.innerHTML = `
+      <div class="stat-card"><div class="stat-label">${isBn ? 'স্টিচ' : 'Stitches'}</div><div class="stat-value">${state.stats.stitches.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">${isBn ? 'রং' : 'Colors'}</div><div class="stat-value">${state.stats.colors}</div></div>
+      <div class="stat-card"><div class="stat-label">${isBn ? 'সুতা (মি)' : 'Thread (m)'}</div><div class="stat-value">${(state.stats.lengthMm/1000).toFixed(2)}</div></div>
+      <div class="stat-card"><div class="stat-label">${isBn ? 'জাম্প' : 'Jumps'}</div><div class="stat-value">${state.stats.jumps}</div></div>
+    `;
+
+    const list = document.getElementById('objectList');
+    list.innerHTML = '';
+    const iconMap = { run: 'RN', satin: 'SA', satin_border: 'SB', tatami: 'TT', sequin: 'SQ', text: 'TX', manual: 'MN' };
+
+    state.objects.forEach((obj, idx) => {
+      const cached = stitchCache.get(obj.id);
+      const item = document.createElement('div');
+      item.className = 'obj-item' + (state.selectedIds.includes(obj.id) ? ' selected' : '');
+      item.innerHTML = `
+        <div class="obj-swatch" style="background:${obj.color}"></div>
+        <div class="obj-type-badge">${iconMap[obj.type] || 'OB'}</div>
+        <div class="obj-meta">
+          <div class="obj-name">${obj.name}</div>
+          <div class="obj-sub">${(cached?.stitchCount||0).toLocaleString()} st</div>
+        </div>
+        <div class="obj-actions">
+          <button title="Move Up" data-act="up">▲</button>
+          <button title="Move Down" data-act="dn">▼</button>
+          <button title="Show/Hide" data-act="eye" class="${obj.hidden?'off':''}">👁</button>
+          <button title="Lock" data-act="lock" class="${obj.locked?'':'off'}">🔒</button>
+        </div>
+      `;
+      item.addEventListener('click', (e) => {
+        const act = e.target.dataset.act;
+        if (act === 'up' && idx > 0) {
+          pushHistory();
+          [state.objects[idx - 1], state.objects[idx]] = [state.objects[idx], state.objects[idx - 1]];
+          recomputeAll(); renderAllUI(); saveAuto();
+        } else if (act === 'dn' && idx < state.objects.length - 1) {
+          pushHistory();
+          [state.objects[idx + 1], state.objects[idx]] = [state.objects[idx], state.objects[idx + 1]];
+          recomputeAll(); renderAllUI(); saveAuto();
+        } else if (act === 'eye') {
+          obj.hidden = !obj.hidden; recomputeAll(); renderAllUI(); saveAuto();
+        } else if (act === 'lock') {
+          obj.locked = !obj.locked; renderObjectList();
+        } else {
+          state.selectedIds = [obj.id];
+          renderAllUI();
+        }
+      });
+      list.appendChild(item);
+    });
+  }
+
+  function renderRefImgUI() {
+    const c = document.getElementById('refImgControls');
+    if (!state.refImage) {
+      c.innerHTML = `<div style="font-size:11px;color:var(--text-dim)">${I18N[state.lang].noImgMsg}</div>`;
+      return;
+    }
+    const ri = state.refImage;
+    c.innerHTML = '';
+    const opRow = document.createElement('div');
+    opRow.className = 'prop-row';
+    opRow.innerHTML = `<label>Opacity <span class="val">${Math.round(ri.opacity*100)}%</span></label>`;
+    const sl = document.createElement('input');
+    sl.type = 'range'; sl.min = 0.05; sl.max = 1; sl.step = 0.05; sl.value = ri.opacity;
+    sl.oninput = () => { ri.opacity = parseFloat(sl.value); opRow.querySelector('.val').textContent = `${Math.round(ri.opacity*100)}%`; render(); };
+    opRow.appendChild(sl);
+
+    const grid = document.createElement('div'); grid.className = 'prop-grid';
+    grid.append(
+      mkNumInput('Width (mm)', Math.round(ri.wMm), 10, 800, 5, (v) => {
+        const aspect = ri.img.naturalHeight / ri.img.naturalWidth;
+        ri.wMm = v; ri.hMm = v * aspect; render();
+      }),
+      mkNumInput('Height (mm)', Math.round(ri.hMm), 10, 800, 5, (v) => {
+        const aspect = ri.img.naturalWidth / ri.img.naturalHeight;
+        ri.hMm = v; ri.wMm = v * aspect; render();
+      }),
+      mkNumInput('Offset X', Math.round(ri.x), -400, 400, 2, (v) => { ri.x = v; render(); }),
+      mkNumInput('Offset Y', Math.round(ri.y), -400, 400, 2, (v) => { ri.y = v; render(); }),
+    );
+    const row = document.createElement('div'); row.className = 'btn-row';
+    const bVis = document.createElement('button'); bVis.className = 'sm-btn'; bVis.textContent = ri.visible ? 'Hide (D)' : 'Show (D)';
+    bVis.onclick = () => { ri.visible = !ri.visible; render(); renderRefImgUI(); };
+    const bRm = document.createElement('button'); bRm.className = 'sm-btn danger'; bRm.textContent = 'Remove';
+    bRm.onclick = () => { state.refImage = null; render(); renderRefImgUI(); };
+    row.append(bVis, bRm);
+    c.append(opRow, grid, row);
+  }
+
+  function renderAllUI() {
+    renderPaletteUI();
+    renderPropsPanel();
+    renderObjectList();
+    renderRefImgUI();
+    updateStatusUI();
+    syncToggles();
+    render();
+  }
+
+  function applyLanguage() {
+    const dict = I18N[state.lang];
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.dataset.i18n;
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.getElementById('helpIntro').innerHTML = dict.helpIntro;
+    document.getElementById('btnLang').textContent = state.lang === 'en' ? 'বাংলা' : 'EN';
+    renderObjectList();
+    renderRefImgUI();
+    setTool(state.activeTool);
+  }
+
+  /* =========================================================================
+     15. EXPORTS (DST / JSON / SVG / PNG)
+  ========================================================================= */
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
+  }
+
+  function downloadDST() {
+    if (!state.simFlatStitches.length) { toast('Nothing to export yet!'); return; }
+    const bin = buildDSTBinary();
+    if (!bin) { toast('DST export failed'); return; }
+    const fname = (state.designName || 'sutacraft').toLowerCase().replace(/[^a-z0-9_-]/g, '_') + '.dst';
+    triggerDownload(new Blob([bin], { type: 'application/octet-stream' }), fname);
+    toast(`Exported ${fname} (${bin.length} bytes, ${state.stats.stitches.toLocaleString()} st)`);
+  }
+
+  function downloadProjectJSON() {
+    const data = JSON.stringify({
+      app: 'SutaCraft CAD',
+      version: 1,
+      designName: state.designName,
+      hoopW: state.hoopW,
+      hoopH: state.hoopH,
+      objects: state.objects,
+    }, null, 2);
+    const fname = (state.designName || 'sutacraft').toLowerCase().replace(/[^a-z0-9_-]/g, '_') + '.sutacraft.json';
+    triggerDownload(new Blob([data], { type: 'application/json' }), fname);
+    toast(`Saved ${fname}`);
+  }
+
+  function downloadSVG() {
+    if (!state.objects.length) { toast('Nothing to export'); return; }
+    const pad = 10;
+    const vx = state.stats.minX - pad, vy = state.stats.minY - pad;
+    const vw = state.stats.width + pad * 2, vh = state.stats.height + pad * 2;
+    const fab = FABRIC_COLORS[state.fabricIndex].hex;
+    let body = `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${fab}"/>`;
+    for (const obj of state.objects) {
+      if (obj.hidden) continue;
+      const c = stitchCache.get(obj.id);
+      if (!c) continue;
+      let d = '';
+      c.stitches.forEach((s, i) => {
+        d += (i === 0 || s.type === 'jump' ? 'M' : 'L') + s.x.toFixed(2) + ',' + s.y.toFixed(2) + ' ';
+      });
+      if (d) body += `<path d="${d}" fill="none" stroke="${obj.color}" stroke-width="0.34" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (c.sequins) {
+        for (const q of c.sequins) {
+          body += `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${(q.size/2).toFixed(2)}" fill="#fde68a" stroke="#b45309" stroke-width="0.2"/>`;
+        }
+      }
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${vw} ${vh}">${body}</svg>`;
+    const fname = (state.designName || 'sutacraft').toLowerCase().replace(/[^a-z0-9_-]/g, '_') + '.svg';
+    triggerDownload(new Blob([svg], { type: 'image/svg+xml' }), fname);
+    toast(`Exported ${fname}`);
+  }
+
+  function downloadPNG() {
+    const fname = (state.designName || 'sutacraft').toLowerCase().replace(/[^a-z0-9_-]/g, '_') + '.png';
+    canvas.toBlob((blob) => {
+      if (blob) { triggerDownload(blob, fname); toast(`Exported ${fname}`); }
+    });
+  }
+
+  /* =========================================================================
+     16. MODALS, TOAST, & WIRE-UP
+  ========================================================================= */
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeAllModals() { document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open')); }
+
+  document.querySelectorAll('[data-close]').forEach((b) => {
+    b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open');
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((m) => {
+    m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+  });
+
+  // Wire buttons
+  document.querySelectorAll('#toolbar .tool-btn').forEach((btn) => {
+    btn.onclick = () => setTool(btn.dataset.tool);
+  });
+
+  document.querySelectorAll('.insp-tab').forEach((tab) => {
+    tab.onclick = () => {
+      state.activeTab = tab.dataset.tab;
+      document.querySelectorAll('.insp-tab').forEach((t) => t.classList.toggle('active', t === tab));
+      document.getElementById('tabProps').style.display = state.activeTab === 'props' ? 'flex' : 'none';
+      document.getElementById('tabObjects').style.display = state.activeTab === 'objects' ? 'flex' : 'none';
+      document.getElementById('tabSetup').style.display = state.activeTab === 'setup' ? 'flex' : 'none';
+    };
+  });
+
+  document.getElementById('btnNew').onclick = newBlankDesign;
+  document.getElementById('btnOpenFile').onclick = () => document.getElementById('fileOpenInput').click();
+  document.getElementById('btnSaveJson').onclick = downloadProjectJSON;
+  document.getElementById('btnImportImage').onclick = () => document.getElementById('imageOpenInput').click();
+  document.getElementById('btnLoadImgSide').onclick = () => document.getElementById('imageOpenInput').click();
+  document.getElementById('btnUndo').onclick = undo;
+  document.getElementById('btnRedo').onclick = redo;
+  document.getElementById('btnDuplicate').onclick = duplicateSelected;
+  document.getElementById('btnDelete').onclick = deleteSelected;
+  document.getElementById('btnTrueView').onclick = toggleTrueView;
+  document.getElementById('btnSimulator').onclick = toggleSimulator;
+  document.getElementById('btnGrid').onclick = () => { state.showGrid = !state.showGrid; syncToggles(); render(); };
+  document.getElementById('btnNeedlePts').onclick = () => { state.showNeedlePts = !state.showNeedlePts; syncToggles(); render(); };
+  document.getElementById('btnConnectors').onclick = () => { state.showConnectors = !state.showConnectors; syncToggles(); render(); };
+  document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'en' ? 'bn' : 'en'; applyLanguage(); };
+  document.getElementById('btnDemo').onclick = () => { loadDemoDesign(); toast('Loaded Royal Lotus demo'); };
+  document.getElementById('btnExportDST').onclick = downloadDST;
+  document.getElementById('btnExportMore').onclick = () => openModal('exportModal');
+  document.getElementById('btnHelp').onclick = () => openModal('helpModal');
+  document.getElementById('btnToggleInspector').onclick = toggleInspector;
+
+  document.getElementById('btnZoomIn').onclick = () => zoomBy(1.25);
+  document.getElementById('btnZoomOut').onclick = () => zoomBy(1 / 1.25);
+  document.getElementById('btnZoomFit').onclick = fitHoopToView;
+  document.getElementById('btnCenterDesign').onclick = centerDesignInHoop;
+
+  document.getElementById('btnDrawCurveMode').onclick = () => { state.drawNextCurve = !state.drawNextCurve; updateDrawBar(); };
+  document.getElementById('btnDrawUndoPt').onclick = () => { state.drawingPts.pop(); updateDrawBar(); render(); };
+  document.getElementById('btnDrawFinish').onclick = finishDrawing;
+  document.getElementById('btnDrawCancel').onclick = cancelDrawing;
+
+  document.getElementById('btnOptimizeColors').onclick = optimizeColorOrder;
+  document.getElementById('btnSelectAll').onclick = selectAll;
+
+  document.getElementById('btnSideDST').onclick = downloadDST;
+  document.getElementById('btnSideSVG').onclick = downloadSVG;
+  document.getElementById('btnSidePNG').onclick = downloadPNG;
+  document.getElementById('btnSideJSON').onclick = downloadProjectJSON;
+
+  document.getElementById('modExportDST').onclick = () => { closeAllModals(); downloadDST(); };
+  document.getElementById('modExportJSON').onclick = () => { closeAllModals(); downloadProjectJSON(); };
+  document.getElementById('modExportSVG').onclick = () => { closeAllModals(); downloadSVG(); };
+  document.getElementById('modExportPNG').onclick = () => { closeAllModals(); downloadPNG(); };
+
+  document.getElementById('customColorPicker').oninput = (e) => applyThreadColor(e.target.value);
+
+  document.getElementById('designNameInput').onchange = (e) => {
+    state.designName = (e.target.value || 'SUTACRAFT').toUpperCase().slice(0, 16);
+    e.target.value = state.designName;
+    saveAuto();
+  };
+
+  document.getElementById('hoopPreset').onchange = (e) => {
+    if (e.target.value === 'custom') return;
+    const [w, h] = e.target.value.split('x').map(Number);
+    state.hoopW = w; state.hoopH = h;
+    document.getElementById('hoopW').value = w;
+    document.getElementById('hoopH').value = h;
+    fitHoopToView();
+  };
+  document.getElementById('hoopW').onchange = (e) => { state.hoopW = clamp(Number(e.target.value) || 200, 30, 1200); render(); };
+  document.getElementById('hoopH').onchange = (e) => { state.hoopH = clamp(Number(e.target.value) || 200, 30, 1200); render(); };
+  document.getElementById('gridSize').onchange = (e) => { state.gridSize = Number(e.target.value); render(); };
+  document.getElementById('btnSnapGrid').onclick = (e) => {
+    state.snapToGrid = !state.snapToGrid;
+    e.target.textContent = 'Snap: ' + (state.snapToGrid ? 'ON' : 'OFF');
+    e.target.classList.toggle('active', state.snapToGrid);
+  };
+  document.getElementById('btnCenterAll').onclick = centerDesignInHoop;
+  document.getElementById('btnFitHoop').onclick = fitHoopToView;
+
+  // Simulator controls
+  document.getElementById('simPlayBtn').onclick = () => {
+    state.simPlaying = !state.simPlaying;
+    document.getElementById('simPlayBtn').textContent = state.simPlaying ? '⏸' : '▶';
+    if (state.simPlaying) {
+      if (state.simCursor >= state.simFlatStitches.length - 1) { state.simCursor = 0; state.simFloat = 0; }
+      state.simLastTs = performance.now();
+      requestAnimationFrame(simTick);
+    }
+  };
+  document.getElementById('simStepBack').onclick = () => stepSim(-1);
+  document.getElementById('simStepFwd').onclick = () => stepSim(1);
+  document.getElementById('simClose').onclick = toggleSimulator;
+  document.getElementById('simScrub').oninput = (e) => {
+    state.simPlaying = false;
+    document.getElementById('simPlayBtn').textContent = '▶';
+    state.simCursor = Number(e.target.value);
+    state.simFloat = state.simCursor;
+    updateSimReadout();
+    render();
+  };
+
+  // Text confirmation
+  document.getElementById('btnConfirmText').onclick = () => {
+    const txt = (document.getElementById('newTextStr').value || 'SUTA').trim();
+    const pos = state.pendingTextPos || { x: 0, y: 0 };
+    pushHistory();
+    const obj = {
+      id: uid('txt'),
+      name: `Text: ${txt.slice(0, 12)}`,
+      type: 'text',
+      text: txt,
+      color: state.activeColor,
+      x: pos.x,
+      y: pos.y,
+      textHeight: Number(document.getElementById('newTextHeight').value) || 18,
+      letterSpacing: 2.2,
+      borderWidth: Number(document.getElementById('newTextWidth').value) || 2.0,
+      textStyle: document.getElementById('newTextStyle').value,
+      textArc: Number(document.getElementById('newTextArc').value) || 0,
+      rotation: 0,
+      spacing: 0.38,
+      maxSatinLen: 7.5,
+      pullComp: 0.15,
+      hidden: false, locked: false,
+    };
+    state.objects.push(obj);
+    state.selectedIds = [obj.id];
+    closeAllModals();
+    setTool('select');
+    recomputeAll();
+    renderAllUI();
+    saveAuto();
+    toast(`Added "${txt}"`);
+  };
+
+  // File Input Handlers
+  document.getElementById('fileOpenInput').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (/\.dst$/i.test(file.name)) {
+      const r = new FileReader();
+      r.onload = () => importDSTBuffer(r.result, file.name);
+      r.readAsArrayBuffer(file);
+    } else {
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          pushHistory();
+          state.objects = data.objects || [];
+          state.designName = data.designName || 'LOADED';
+          state.hoopW = data.hoopW || 200;
+          state.hoopH = data.hoopH || 200;
+          document.getElementById('designNameInput').value = state.designName;
+          document.getElementById('hoopW').value = state.hoopW;
+          document.getElementById('hoopH').value = state.hoopH;
+          state.selectedIds = [];
+          recomputeAll();
+          fitDesignToView();
+          renderAllUI();
+          saveAuto();
+          toast(`Loaded ${file.name}`);
+        } catch (err) {
+          toast('Invalid JSON project file');
+        }
+      };
+      r.readAsText(file);
+    }
+    e.target.value = '';
+  };
+
+  document.getElementById('imageOpenInput').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const aspect = img.naturalHeight / img.naturalWidth;
+        const wMm = Math.min(state.hoopW * 0.78, 120);
+        state.refImage = {
+          img,
+          wMm,
+          hMm: wMm * aspect,
+          x: 0,
+          y: 0,
+          opacity: 0.48,
+          visible: true,
+        };
+        renderRefImgUI();
+        render();
+        toast('Reference image loaded (D to toggle)');
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  /* =========================================================================
+     17. INITIALIZATION
+  ========================================================================= */
+  window.addEventListener('resize', resizeCanvas);
+
+  // Start collapsed on narrow portrait screens so canvas is huge!
+  if (window.innerWidth <= 760) {
+    state.inspectorOpen = false;
+    document.getElementById('appRoot').classList.add('inspector-collapsed');
+    document.getElementById('btnToggleInspector').classList.remove('active');
+  }
+
+  resizeCanvas();
+  applyLanguage();
+
+  // Restore auto-saved work or launch with Royal Lotus Demo
+  let restored = false;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const d = JSON.parse(saved);
+      if (d && Array.isArray(d.objects) && d.objects.length > 0) {
+        state.objects = d.objects;
+        state.designName = d.designName || 'SUTACRAFT';
+        state.hoopW = d.hoopW || 200;
+        state.hoopH = d.hoopH || 200;
+        document.getElementById('designNameInput').value = state.designName;
+        state.history = [snapshotObjects()];
+        state.historyIdx = 0;
+        recomputeAll();
+        updateUndoButtons();
+        fitDesignToView();
+        renderAllUI();
+        restored = true;
+      }
+    }
+  } catch (_) {}
+
+  if (!restored) {
+    loadDemoDesign();
+  }
+
+  // Register offline PWA service worker (works on HTTPS & localhost)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>

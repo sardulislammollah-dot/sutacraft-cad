@@ -1,0 +1,19 @@
+{
+  "name": "SutaCraft CAD — Embroidery Digitizing Studio",
+  "short_name": "SutaCraft CAD",
+  "description": "Free offline-ready embroidery digitizing studio with Satin, Tatami, Run, Sequin, Lettering, TrueView 3D, and real Tajima/Dahao .DST export.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12151a",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
