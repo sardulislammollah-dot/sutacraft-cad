@@ -1027,9 +1027,21 @@
 
     <div class="tool-sep"></div>
 
-    <button class="tool-btn" data-tool="sequin" title="Sequin Path / Fill [Q]">
+    <button class="tool-btn" data-tool="sequin" title="Multi-Sequin Path / Wave / Fill [Q]">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4.5"/><circle cx="16" cy="9" r="4.5"/><circle cx="8" cy="15" r="1" fill="currentColor"/><circle cx="16" cy="9" r="1" fill="currentColor"/></svg>
       <span class="hk">Q</span>
+    </button>
+    <button class="tool-btn" data-tool="bead" title="Moti / Pearl / Bead [E]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="16" r="3.2" fill="currentColor" fill-opacity="0.25"/><circle cx="12.5" cy="11.5" r="3.2" fill="currentColor" fill-opacity="0.25"/><circle cx="17.5" cy="7" r="2.6" fill="currentColor" fill-opacity="0.25"/></svg>
+      <span class="hk">E</span>
+    </button>
+    <button class="tool-btn" data-tool="cording" title="Cording / Taping / Chain Stitch [I]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16c2-4 5-4 7 0s5 4 7 0 2-4 2-4"/><ellipse cx="7.5" cy="14" rx="2.5" ry="1.8"/><ellipse cx="13.5" cy="14" rx="2.5" ry="1.8"/></svg>
+      <span class="hk">I</span>
+    </button>
+    <button class="tool-btn" data-tool="motif" title="Motif / Pattern Fill [U]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 6l2 2-2 2-2-2zM16 6l2 2-2 2-2-2zM12 12l2 2-2 2-2-2zM8 16l2 2-2 2-2-2zM16 16l2 2-2 2-2-2z"/></svg>
+      <span class="hk">U</span>
     </button>
     <button class="tool-btn" data-tool="text" title="Embroidery Lettering [T]">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
@@ -1312,7 +1324,10 @@
         <div class="sc-row"><span>Tatami Complex Fill</span><kbd>F</kbd></div>
         <div class="sc-row"><span>Add Hole in Fill</span><kbd>H</kbd></div>
         <div class="sc-row"><span>Manual Stitch Punch</span><kbd>M</kbd></div>
-        <div class="sc-row"><span>Sequin Path / Fill</span><kbd>Q</kbd></div>
+        <div class="sc-row"><span>Multi-Sequin (Dual/Wave)</span><kbd>Q</kbd></div>
+        <div class="sc-row"><span>Moti / Pearl / Bead</span><kbd>E</kbd></div>
+        <div class="sc-row"><span>Cording / Chain Stitch</span><kbd>I</kbd></div>
+        <div class="sc-row"><span>Motif / Pattern Fill</span><kbd>U</kbd></div>
         <div class="sc-row"><span>Embroidery Text</span><kbd>T</kbd></div>
         <div class="sc-row"><span>Corner Point (Drawing)</span><kbd>Left Click</kbd></div>
         <div class="sc-row"><span>Curve Point (Drawing)</span><kbd>Right Click</kbd></div>
@@ -1381,7 +1396,10 @@
         tatami: ['Tatami Fill (F)', 'Draw closed outline · Right-click for curve · Enter: fill with stitches'],
         hole: ['Cut Hole (H)', 'Draw closed hole inside a selected Tatami Fill · Enter: punch hole'],
         manual: ['Manual Punch (M)', 'Left-click: needle stitch · Shift+Click: Jump · Enter: finish'],
-        sequin: ['Sequin (Q)', 'Draw path or closed area · Right-click curve · Enter: generate sequins'],
+        sequin: ['Multi-Sequin (Q)', 'Draw path or closed shape · Right-click curve · Enter: dual/wave sequins'],
+        bead: ['Moti / Bead (E)', 'Draw path or closed area · Right-click curve · Enter: place pearls/beads'],
+        cording: ['Cording / Chain (I)', 'Draw path · Right-click curve · Enter: braided cord / chain stitch'],
+        motif: ['Motif Fill (U)', 'Draw closed shape · Right-click curve · Enter: decorative pattern fill'],
         text: ['Lettering (T)', 'Click canvas to place embroidered text'],
         ellipse: ['Ellipse (O)', 'Drag on canvas to draw circle/ellipse (Shift = circle)'],
         rect: ['Rectangle (B)', 'Drag on canvas to draw rectangle (Shift = square)'],
@@ -1424,7 +1442,10 @@
         tatami: ['টাতামি ফিল (F)', 'বন্ধ শেপ আঁকুন · Right-click: কার্ভ · Enter: ফিল তৈরি'],
         hole: ['হোল কাটুন (H)', 'সিলেক্টেড টাতামি ফিলের ভেতরে ফাঁকা অংশ আঁকুন · Enter'],
         manual: ['ম্যানুয়াল পাঞ্চ (M)', 'Left-click: স্টিচ পয়েন্ট · Shift+Click: জাম্প · Enter'],
-        sequin: ['সিকুইন (Q)', 'লাইন বা বন্ধ শেপ আঁকুন · Enter: সিকুইন তৈরি'],
+        sequin: ['মাল্টি-সিকুইন (Q)', 'লাইন বা বন্ধ শেপ আঁকুন · Enter: ডুয়াল/ওয়েভ সিকুইন তৈরি'],
+        bead: ['মতি / বিড (E)', 'লাইন বা বন্ধ শেপ আঁকুন · Enter: মতি / নলকি / ডায়মন্ড বসান'],
+        cording: ['কর্ডিং / চেইন (I)', 'লাইন আঁকুন · Enter: ডেকোরেটিভ কর্ড বা চেইন স্টিচ তৈরি'],
+        motif: ['মটিফ ফিল (U)', 'বন্ধ শেপ আঁকুন · Enter: ডায়মন্ড/ফুল/তারা প্যাটার্ন ফিল'],
         text: ['লেখা (T)', 'ক্যানভাসে ক্লিক করে এমব্রয়ডারি লেখা বসান'],
         ellipse: ['বৃত্ত / উপবৃত্ত', 'ড্র্যাগ করে আঁকুন (Shift = গোল বৃত্ত)'],
         rect: ['আয়তক্ষেত্র', 'ড্র্যাগ করে আঁকুন (Shift = বর্গ)'],
@@ -1550,10 +1571,29 @@
       satinBorderW: 2.8,    // mm
       satinUnderlay: 'edge', // none | center | edge | zigzag
       pullComp: 0.20,       // mm
+      sawtooth: 0,          // mm feather edge on Tatami
       sequinSize: 5.0,      // mm
-      sequinSpacing: 4.8,   // mm
-      sequinFix: 'v',       // single | v | cross
-      sequinMode: 'path',   // path | fill
+      sequinSize2: 3.0,     // mm (dual/multi-sequin alternating size)
+      sequinDual: false,    // alternate 2 sizes/colors
+      sequinColor: '#fde047',
+      sequinColor2: '#e2e8f0',
+      sequinShape: 'round', // round | flower | star | square
+      sequinSpacing: 5.2,   // mm
+      sequinFix: 'v',       // single | v | y | cross
+      sequinMode: 'path',   // path | fill | wave
+      beadSize: 4.5,        // mm
+      beadSpacing: 5.2,     // mm
+      beadShape: 'pearl',   // pearl | crystal | bugle | teardrop | diamond
+      beadColor: '#f8fafc', // ivory pearl default
+      beadMode: 'path',     // path | fill | wave
+      beadFix: 'loop',      // single | loop | v | cross
+      cordStyle: 'chain',   // chain | braid | zigzag_cord | couching
+      cordWidth: 2.6,       // mm
+      cordPitch: 3.2,       // mm
+      motifPattern: 'diamond', // diamond | star | flower | wave | grid | zigzag
+      motifSize: 7.5,       // mm
+      motifGap: 9.0,        // mm
+      motifAngle: 0,        // deg
       shapeFill: 'tatami',  // tatami | satin_border | run | triple
     },
 
@@ -1947,7 +1987,7 @@
     return intervals;
   }
 
-  function generateScanlineRegionStitches(polysRot, spacing, stitchLen, stagger, isUnderlay = false) {
+  function generateScanlineRegionStitches(polysRot, spacing, stitchLen, stagger, isUnderlay = false, sawtooth = 0) {
     let minY = Infinity, maxY = -Infinity;
     for (const p of polysRot[0]) {
       if (p.y < minY) minY = p.y;
@@ -1981,7 +2021,13 @@
     const emitSeg = (row, seg, isJump) => {
       seg.visited = true;
       remaining--;
-      const { x0, x1 } = seg;
+      let { x0, x1 } = seg;
+      if (sawtooth > 0.05 && !isUnderlay && (x1 - x0) > sawtooth * 2.2) {
+        const j0 = Math.abs(Math.sin(row.rIdx * 1.93)) * sawtooth;
+        const j1 = Math.abs(Math.sin(row.rIdx * 2.47 + 1.1)) * sawtooth;
+        x0 += j0;
+        x1 -= j1;
+      }
       const offset = ((row.rIdx * stagger * stitchLen) % stitchLen + stitchLen) % stitchLen;
       const pts = [];
       pts.push(x0);
@@ -2094,7 +2140,7 @@
 
     // 2. Top Tatami Scanline Fill
     const rotPolys = [outerPoly, ...holePolys].map((poly) => poly.map((p) => rotPt(p, rad)));
-    const topStitches = generateScanlineRegionStitches(rotPolys, spacing, stitchLen, stagger, false);
+    const topStitches = generateScanlineRegionStitches(rotPolys, spacing, stitchLen, stagger, false, opts.sawtooth || 0);
     for (let i = 0; i < topStitches.length; i++) {
       const rp = rotPt(topStitches[i], -rad);
       stitches.push({ x: rp.x, y: rp.y, type: topStitches[i].type });
@@ -2103,13 +2149,17 @@
 
   function emitSequin(stitches, sequinList, obj) {
     const size = Math.max(2, obj.sequinSize || 5);
-    const sp = Math.max(1.5, obj.sequinSpacing || 4.8);
+    const size2 = Math.max(1.8, obj.sequinSize2 || 3);
+    const dual = !!obj.sequinDual;
+    const col1 = obj.sequinColor || '#fde047';
+    const col2 = obj.sequinColor2 || '#e2e8f0';
+    const shape = obj.sequinShape || 'round';
+    const sp = Math.max(1.5, obj.sequinSpacing || 5.2);
     const fix = obj.sequinFix || 'v';
     const mode = obj.sequinMode || 'path';
-    const radius = size * 0.48;
 
     let centers = [];
-    if (mode === 'fill' && obj.points.length >= 3) {
+    if ((mode === 'fill' || mode === 'wave') && obj.points.length >= 3) {
       const poly = buildSmoothPolyline(obj.points, true);
       const b = polygonBounds(poly);
       let row = 0;
@@ -2117,7 +2167,8 @@
         const shift = (row % 2) * sp * 0.5;
         const rowPts = [];
         for (let x = b.minX + shift; x <= b.maxX; x += sp) {
-          if (pointInPolygon({ x, y }, poly)) rowPts.push({ x, y });
+          const wy = mode === 'wave' ? y + Math.sin((x - b.minX) * 0.22) * (sp * 0.48) : y;
+          if (pointInPolygon({ x, y: wy }, poly)) rowPts.push({ x, y: wy });
         }
         if (row % 2 === 1) rowPts.reverse();
         centers.push(...rowPts);
@@ -2130,7 +2181,14 @@
 
     for (let i = 0; i < centers.length; i++) {
       const c = centers[i];
-      sequinList.push({ x: c.x, y: c.y, size });
+      const useSecond = dual && (i % 2 === 1);
+      const curSize = useSecond ? size2 : size;
+      const radius = curSize * 0.48;
+      sequinList.push({
+        x: c.x, y: c.y, size: curSize,
+        color: useSecond ? col2 : col1,
+        shape,
+      });
       const prev = centers[i - 1];
       const next = centers[i + 1];
       let ang = 0;
@@ -2141,7 +2199,7 @@
       const perpX = -dirY, perpY = dirX;
 
       if (i === 0) stitches.push({ x: c.x, y: c.y, type: 'jump' });
-      else stitches.push({ x: c.x, y: c.y, type: dist(c, prev) > sp * 2.5 ? 'jump' : 'stitch' });
+      else stitches.push({ x: c.x, y: c.y, type: dist(c, prev) > sp * 2.6 ? 'jump' : 'stitch' });
 
       if (fix === 'single') {
         stitches.push({ x: c.x + dirX * radius, y: c.y + dirY * radius, type: 'stitch' });
@@ -2151,14 +2209,190 @@
         stitches.push({ x: c.x, y: c.y, type: 'stitch' });
         stitches.push({ x: c.x + perpX * radius * 0.85, y: c.y + perpY * radius * 0.85, type: 'stitch' });
         stitches.push({ x: c.x, y: c.y, type: 'stitch' });
+      } else if (fix === 'y') {
+        for (let k = 0; k < 3; k++) {
+          const a = ang + (k * Math.PI * 2) / 3;
+          stitches.push({ x: c.x + Math.cos(a) * radius, y: c.y + Math.sin(a) * radius, type: 'stitch' });
+          stitches.push({ x: c.x, y: c.y, type: 'stitch' });
+        }
       } else {
-        // Cross / Star tack
         for (let k = 0; k < 4; k++) {
           const a = ang + (k * Math.PI) / 2;
           stitches.push({ x: c.x + Math.cos(a) * radius, y: c.y + Math.sin(a) * radius, type: 'stitch' });
           stitches.push({ x: c.x, y: c.y, type: 'stitch' });
         }
       }
+    }
+  }
+
+  function emitBead(stitches, beadList, obj) {
+    const size = Math.max(2, obj.beadSize || 4.5);
+    const sp = Math.max(1.8, obj.beadSpacing || 5.2);
+    const shape = obj.beadShape || 'pearl';
+    const bColor = obj.beadColor || '#f8fafc';
+    const mode = obj.beadMode || 'path';
+    const fix = obj.beadFix || 'loop';
+    const r = size * 0.5;
+
+    let centers = [];
+    if ((mode === 'fill' || mode === 'wave') && obj.points.length >= 3) {
+      const poly = buildSmoothPolyline(obj.points, true);
+      const b = polygonBounds(poly);
+      let row = 0;
+      for (let y = b.minY + r; y <= b.maxY - r * 0.8; y += sp * 0.88) {
+        const shift = (row % 2) * sp * 0.5;
+        const rowPts = [];
+        for (let x = b.minX + shift; x <= b.maxX; x += sp) {
+          const wy = mode === 'wave' ? y + Math.sin((x - b.minX) * 0.2) * (sp * 0.45) : y;
+          if (pointInPolygon({ x, y: wy }, poly)) rowPts.push({ x, y: wy });
+        }
+        if (row % 2 === 1) rowPts.reverse();
+        centers.push(...rowPts);
+        row++;
+      }
+    } else {
+      const poly = buildSmoothPolyline(obj.points, !!obj.closed);
+      centers = samplePolylineUniform(poly, sp, !!obj.closed);
+    }
+
+    for (let i = 0; i < centers.length; i++) {
+      const c = centers[i];
+      const prev = centers[i - 1];
+      const next = centers[i + 1];
+      let ang = 0;
+      if (next) ang = Math.atan2(next.y - c.y, next.x - c.x);
+      else if (prev) ang = Math.atan2(c.y - prev.y, c.x - prev.x);
+      beadList.push({ x: c.x, y: c.y, size, color: bColor, shape, angle: ang });
+
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      const px = -dy, py = dx;
+      const sx0 = c.x - dx * r * 0.95, sy0 = c.y - dy * r * 0.95;
+      const sx1 = c.x + dx * r * 0.95, sy1 = c.y + dy * r * 0.95;
+
+      stitches.push({ x: sx0, y: sy0, type: i === 0 || (prev && dist(c, prev) > sp * 2.6) ? 'jump' : 'stitch' });
+      if (fix === 'single') {
+        stitches.push({ x: sx1, y: sy1, type: 'stitch' });
+      } else if (fix === 'loop') {
+        stitches.push({ x: c.x + px * r * 0.72, y: c.y + py * r * 0.72, type: 'stitch' });
+        stitches.push({ x: sx1, y: sy1, type: 'stitch' });
+        stitches.push({ x: c.x - px * r * 0.72, y: c.y - py * r * 0.72, type: 'stitch' });
+        stitches.push({ x: sx0, y: sy0, type: 'stitch' });
+        stitches.push({ x: sx1, y: sy1, type: 'stitch' });
+      } else if (fix === 'v') {
+        stitches.push({ x: sx1, y: sy1, type: 'stitch' });
+        stitches.push({ x: c.x + px * r * 0.75, y: c.y + py * r * 0.75, type: 'stitch' });
+        stitches.push({ x: sx1, y: sy1, type: 'stitch' });
+      } else {
+        stitches.push({ x: sx1, y: sy1, type: 'stitch' });
+        stitches.push({ x: c.x + px * r * 0.85, y: c.y + py * r * 0.85, type: 'stitch' });
+        stitches.push({ x: c.x - px * r * 0.85, y: c.y - py * r * 0.85, type: 'stitch' });
+        stitches.push({ x: sx1, y: sy1, type: 'stitch' });
+      }
+    }
+  }
+
+  function emitCording(stitches, obj) {
+    const smooth = buildSmoothPolyline(obj.points, !!obj.closed);
+    if (smooth.length < 2) return;
+    const style = obj.cordStyle || 'chain';
+    const w = Math.max(0.8, obj.cordWidth || 2.6);
+    const pitch = Math.max(1.2, obj.cordPitch || 3.2);
+    const samples = samplePolylineUniform(smooth, pitch * 0.5, !!obj.closed);
+    if (samples.length < 2) return;
+
+    stitches.push({ x: samples[0].x, y: samples[0].y, type: 'jump' });
+    for (let i = 0; i < samples.length - 1; i++) {
+      const a = samples[i], b = samples[i + 1];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      const l = Math.hypot(dx, dy) || 1;
+      dx /= l; dy /= l;
+      const px = -dy, py = dx;
+      const hw = w * 0.5;
+      if (style === 'chain') {
+        const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+        stitches.push({ x: mx + px * hw, y: my + py * hw, type: 'stitch' });
+        stitches.push({ x: b.x, y: b.y, type: 'stitch' });
+        stitches.push({ x: mx - px * hw, y: my - py * hw, type: 'stitch' });
+        stitches.push({ x: a.x, y: a.y, type: 'stitch' });
+        stitches.push({ x: b.x, y: b.y, type: 'stitch' });
+      } else if (style === 'braid') {
+        const sign = i % 2 === 0 ? 1 : -1;
+        stitches.push({ x: a.x + px * hw * sign, y: a.y + py * hw * sign, type: 'stitch' });
+        stitches.push({ x: b.x - px * hw * sign, y: b.y - py * hw * sign, type: 'stitch' });
+        stitches.push({ x: b.x + px * hw * sign * 0.4, y: b.y + py * hw * sign * 0.4, type: 'stitch' });
+      } else if (style === 'zigzag_cord') {
+        const sign = i % 2 === 0 ? 1 : -1;
+        stitches.push({ x: b.x + px * hw * sign, y: b.y + py * hw * sign, type: 'stitch' });
+      } else {
+        // Couching tack over thick cord
+        stitches.push({ x: b.x, y: b.y, type: 'stitch' });
+        stitches.push({ x: b.x + px * hw, y: b.y + py * hw, type: 'stitch' });
+        stitches.push({ x: b.x - px * hw, y: b.y - py * hw, type: 'stitch' });
+        stitches.push({ x: b.x, y: b.y, type: 'stitch' });
+      }
+    }
+  }
+
+  function emitMotifFill(stitches, obj) {
+    const poly = buildSmoothPolyline(obj.points, true);
+    if (poly.length < 3) return;
+    const pat = obj.motifPattern || 'diamond';
+    const sz = Math.max(2.5, obj.motifSize || 7.5);
+    const gap = Math.max(sz * 0.65, obj.motifGap || 9.0);
+    const rad = (-(obj.motifAngle || 0) * Math.PI) / 180;
+    const rotPoly = poly.map((p) => rotPt(p, rad));
+    const b = polygonBounds(rotPoly);
+    const r = sz * 0.48;
+
+    const addPolyMotif = (ptsLocal, cx, cy, isFirst) => {
+      const world = ptsLocal.map(([lx, ly]) => rotPt({ x: cx + lx, y: cy + ly }, -rad));
+      world.forEach((p, idx) => {
+        stitches.push({ x: p.x, y: p.y, type: (idx === 0 && (isFirst || dist(p, stitches[stitches.length - 1] || p) > gap * 1.6)) ? 'jump' : 'stitch' });
+      });
+    };
+
+    // Border run to frame motif fill cleanly
+    emitRun(stitches, poly, 2.4, 'single', true, true);
+
+    let first = true;
+    let row = 0;
+    for (let y = b.minY + r; y <= b.maxY - r * 0.4; y += gap * 0.9) {
+      const off = (pat === 'diamond' || pat === 'flower') ? (row % 2) * (gap * 0.5) : 0;
+      const xs = [];
+      for (let x = b.minX + off + r * 0.5; x <= b.maxX; x += gap) {
+        if (pointInPolygon({ x, y }, rotPoly)) xs.push(x);
+      }
+      if (row % 2 === 1) xs.reverse();
+      for (const x of xs) {
+        if (pat === 'diamond') {
+          addPolyMotif([[0,-r],[r,0],[0,r],[-r,0],[0,-r]], x, y, first);
+        } else if (pat === 'star') {
+          const pts = [];
+          for (let k = 0; k <= 8; k++) {
+            const a = (k * Math.PI) / 4 - Math.PI / 2;
+            const rr = k % 2 === 0 ? r : r * 0.42;
+            pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+          }
+          addPolyMotif(pts, x, y, first);
+        } else if (pat === 'flower') {
+          const pts = [];
+          for (let k = 0; k <= 12; k++) {
+            const a = (k * Math.PI * 2) / 12;
+            const rr = r * (0.55 + 0.45 * Math.abs(Math.sin(a * 3)));
+            pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+          }
+          addPolyMotif(pts, x, y, first);
+        } else if (pat === 'wave') {
+          addPolyMotif([[-gap*0.5,0],[-gap*0.25,-r*0.7],[0,0],[gap*0.25,r*0.7],[gap*0.5,0]], x, y, first);
+        } else if (pat === 'zigzag') {
+          addPolyMotif([[-gap*0.5,r*0.5],[0,-r*0.5],[gap*0.5,r*0.5]], x, y, first);
+        } else {
+          // grid
+          addPolyMotif([[-r,-r],[r,-r],[r,r],[-r,r],[-r,-r]], x, y, first);
+        }
+        first = false;
+      }
+      row++;
     }
   }
 
@@ -2206,7 +2440,8 @@
   function generateObjectStitches(obj) {
     const stitches = [];
     const sequins = [];
-    if (!obj || obj.hidden) return { stitches, sequins, bounds: null, stitchCount: 0, lengthMm: 0 };
+    const beads = [];
+    if (!obj || obj.hidden) return { stitches, sequins, beads, bounds: null, stitchCount: 0, lengthMm: 0 };
 
     if (obj.type === 'run') {
       const smooth = buildSmoothPolyline(obj.points, !!obj.closed);
@@ -2252,9 +2487,16 @@
         angle: obj.angle || 0,
         pullComp: obj.pullComp || 0.2,
         underlay: obj.underlay || 'both',
+        sawtooth: obj.sawtooth || 0,
       });
     } else if (obj.type === 'sequin') {
       emitSequin(stitches, sequins, obj);
+    } else if (obj.type === 'bead') {
+      emitBead(stitches, beads, obj);
+    } else if (obj.type === 'cording') {
+      emitCording(stitches, obj);
+    } else if (obj.type === 'motif') {
+      emitMotifFill(stitches, obj);
     } else if (obj.type === 'text') {
       const paths = generateTextStrokes(obj);
       const style = obj.textStyle || 'satin_border';
@@ -2289,7 +2531,6 @@
         if (i > 0) lengthMm += dist(stitches[i - 1], s);
       }
     }
-    // Fallback to outline bounds if empty
     if (!isFinite(minX) && obj.points && obj.points.length) {
       const b = polygonBounds(obj.points);
       minX = b.minX; minY = b.minY; maxX = b.maxX; maxY = b.maxY;
@@ -2298,6 +2539,7 @@
     return {
       stitches,
       sequins,
+      beads,
       bounds: isFinite(minX) ? { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 } : null,
       stitchCount,
       lengthMm,
@@ -2315,7 +2557,7 @@
 
   function recomputeAll() {
     stitchCache.clear();
-    let totalStitches = 0, totalJumps = 0, colors = 0, lengthMm = 0;
+    let totalStitches = 0, totalJumps = 0, colors = 0, lengthMm = 0, sequinCount = 0, beadCount = 0;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     let lastColor = null;
     const flat = [];
@@ -2330,6 +2572,8 @@
       lastColor = obj.color;
       totalStitches += res.stitchCount;
       lengthMm += res.lengthMm;
+      sequinCount += res.sequins ? res.sequins.length : 0;
+      beadCount += res.beads ? res.beads.length : 0;
       if (res.bounds) {
         minX = Math.min(minX, res.bounds.minX);
         minY = Math.min(minY, res.bounds.minY);
@@ -2348,6 +2592,8 @@
       jumps: totalJumps,
       colors: lastColor ? colors + 1 : 0,
       colorChanges: colors,
+      sequinCount,
+      beadCount,
       width: isFinite(minX) ? maxX - minX : 0,
       height: isFinite(minY) ? maxY - minY : 0,
       minX: isFinite(minX) ? minX : 0,
@@ -2663,15 +2909,42 @@
     }
     objs.push({
       id: uid('seq'),
-      name: 'Sequin Arc',
+      name: 'Sequin Arc (Dual)',
       type: 'sequin',
       color: '#f8fafc',
       points: seqPts,
       closed: false,
       sequinMode: 'path',
-      sequinSize: 4.5,
-      sequinSpacing: 7.4,
+      sequinDual: true,
+      sequinSize: 4.8,
+      sequinSize2: 3.0,
+      sequinColor: '#fde047',
+      sequinColor2: '#e2e8f0',
+      sequinShape: 'round',
+      sequinSpacing: 6.2,
       sequinFix: 'v',
+      hidden: false, locked: false,
+    });
+
+    // Upper Glossy Moti / Pearl Arch
+    const motiPts = [];
+    for (let i = 0; i <= 8; i++) {
+      const a = -Math.PI * 0.80 + (i / 8) * Math.PI * 0.60;
+      motiPts.push({ x: Math.cos(a) * 35.5, y: -6 + Math.sin(a) * 35.5, curve: true });
+    }
+    objs.push({
+      id: uid('moti'),
+      name: 'Moti Pearl Arch',
+      type: 'bead',
+      color: '#f8fafc',
+      points: motiPts,
+      closed: false,
+      beadMode: 'path',
+      beadSize: 4.2,
+      beadSpacing: 7.4,
+      beadShape: 'pearl',
+      beadColor: '#fffbeb',
+      beadFix: 'loop',
       hidden: false, locked: false,
     });
 
@@ -3079,25 +3352,169 @@
     for (const q of sequins) {
       const p = worldToScreen(q.x, q.y);
       const r = (q.size * 0.5) * state.zoom;
-      if (r < 1.5) continue;
-      const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.1, p.x, p.y, r);
+      if (r < 1.4) continue;
+      const baseCol = q.color || '#fde047';
+      const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.08, p.x, p.y, r);
       grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.45, '#fde68a');
-      grad.addColorStop(0.85, '#b45309');
-      grad.addColorStop(1, '#78350f');
+      grad.addColorStop(0.38, shadeHex(baseCol, 0.32));
+      grad.addColorStop(0.82, baseCol);
+      grad.addColorStop(1, shadeHex(baseCol, -0.45));
+
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      const shp = q.shape || 'round';
+      if (shp === 'square') {
+        ctx.rect(p.x - r * 0.85, p.y - r * 0.85, r * 1.7, r * 1.7);
+      } else if (shp === 'star') {
+        for (let k = 0; k < 10; k++) {
+          const a = (k * Math.PI) / 5 - Math.PI / 2;
+          const rr = k % 2 === 0 ? r : r * 0.52;
+          const px = p.x + Math.cos(a) * rr, py = p.y + Math.sin(a) * rr;
+          k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      } else if (shp === 'flower') {
+        for (let k = 0; k <= 24; k++) {
+          const a = (k * Math.PI * 2) / 24;
+          const rr = r * (0.76 + 0.24 * Math.abs(Math.sin(a * 3)));
+          const px = p.x + Math.cos(a) * rr, py = p.y + Math.sin(a) * rr;
+          k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      } else {
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      }
       ctx.fillStyle = grad;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
       ctx.lineWidth = 0.7;
       ctx.stroke();
 
       // Center hole
       ctx.beginPath();
-      ctx.arc(p.x, p.y, Math.max(1, r * 0.18), 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, Math.max(1, r * 0.17), 0, Math.PI * 2);
       ctx.fillStyle = '#1f2937';
       ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function renderBeads(beads) {
+    if (!beads || !beads.length) return;
+    for (const b of beads) {
+      const p = worldToScreen(b.x, b.y);
+      const r = (b.size * 0.5) * state.zoom;
+      if (r < 1.3) continue;
+      const col = b.color || '#f8fafc';
+      const shp = b.shape || 'pearl';
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (shp === 'bugle' || shp === 'teardrop') ctx.rotate(b.angle || 0);
+
+      // Ground drop shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      if (shp === 'bugle') {
+        ctx.beginPath();
+        ctx.ellipse(0.9, 1.3, r * 1.15, r * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0.9, 1.3, r * 0.96, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (shp === 'pearl') {
+        // Glossy 3D spherical Moti / Pearl
+        const g = ctx.createRadialGradient(-r * 0.34, -r * 0.34, r * 0.08, 0, 0, r);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.32, shadeHex(col, 0.38));
+        g.addColorStop(0.75, shadeHex(col, -0.10));
+        g.addColorStop(1, shadeHex(col, -0.52));
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+        // Specular pearl glint
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.32, -r * 0.34, r * 0.24, r * 0.14, -0.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.fill();
+      } else if (shp === 'crystal') {
+        // Faceted Cut-Dana / Crystal Bead
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
+          const px = Math.cos(a) * r, py = Math.sin(a) * r;
+          k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = shadeHex(col, -0.12);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        // Inner bright table facet
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4 + 0.2;
+          const px = Math.cos(a) * r * 0.55, py = Math.sin(a) * r * 0.55;
+          k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = shadeHex(col, 0.55);
+        ctx.fill();
+      } else if (shp === 'bugle') {
+        // Elongated Tube / Nalki bead
+        const w = r * 2.25, h = r * 0.76;
+        const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+        g.addColorStop(0, shadeHex(col, -0.4));
+        g.addColorStop(0.32, '#ffffff');
+        g.addColorStop(0.55, col);
+        g.addColorStop(1, shadeHex(col, -0.5));
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-w / 2, -h / 2, w, h, h * 0.28) : ctx.rect(-w / 2, -h / 2, w, h);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      } else if (shp === 'teardrop') {
+        // Teardrop / Leaf Moti
+        const g = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.08, 0, 0, r * 1.1);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.4, shadeHex(col, 0.25));
+        g.addColorStop(1, shadeHex(col, -0.48));
+        ctx.beginPath();
+        ctx.moveTo(r * 1.15, 0);
+        ctx.quadraticCurveTo(r * 0.1, -r * 0.9, -r * 0.85, 0);
+        ctx.quadraticCurveTo(r * 0.1, r * 0.9, r * 1.15, 0);
+        ctx.closePath();
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      } else {
+        // Diamond / Kundan stone
+        const g = ctx.createLinearGradient(-r, -r, r, r);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.35, shadeHex(col, 0.35));
+        g.addColorStop(0.72, col);
+        g.addColorStop(1, shadeHex(col, -0.48));
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.1);
+        ctx.lineTo(r * 0.88, 0);
+        ctx.lineTo(0, r * 1.1);
+        ctx.lineTo(-r * 0.88, 0);
+        ctx.closePath();
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 
@@ -3204,9 +3621,11 @@
         if (flat[i].objId) seenObjIds.add(flat[i].objId);
       }
       for (const obj of state.objects) {
-        if (obj.hidden || obj.type !== 'sequin' || !seenObjIds.has(obj.id)) continue;
+        if (obj.hidden || !seenObjIds.has(obj.id)) continue;
         const cached = stitchCache.get(obj.id);
-        if (cached) renderSequins(cached.sequins);
+        if (!cached) continue;
+        if (obj.type === 'sequin') renderSequins(cached.sequins);
+        if (obj.type === 'bead') renderBeads(cached.beads);
       }
       // Dimmed ghost of future stitches (pass alpha explicitly so specular pass doesn't reset it!)
       let fstart = limit;
@@ -3255,6 +3674,9 @@
           renderSequins(cached.sequins);
         }
         renderThreadSegments(cached.stitches, obj.color);
+        if (obj.type === 'bead') {
+          renderBeads(cached.beads);
+        }
       }
     }
 
@@ -3404,7 +3826,7 @@
         ctx.stroke();
         ctx.setLineDash([]);
       } else {
-        const closed = state.activeTool === 'tatami' || state.activeTool === 'hole';
+        const closed = state.activeTool === 'tatami' || state.activeTool === 'hole' || state.activeTool === 'motif';
         const smooth = buildSmoothPolyline(previewPts, closed && previewPts.length >= 3);
         ctx.strokeStyle = state.activeTool === 'hole' ? '#fb7185' : state.activeColor;
         ctx.lineWidth = 1.8;
@@ -3610,7 +4032,7 @@
     saveAuto();
   }
 
-  const DRAWING_TOOLS = new Set(['run', 'satin', 'satin_border', 'tatami', 'hole', 'manual', 'sequin']);
+  const DRAWING_TOOLS = new Set(['run', 'satin', 'satin_border', 'tatami', 'hole', 'manual', 'sequin', 'bead', 'cording', 'motif']);
 
   function finishDrawing() {
     const pts = state.drawingPts;
@@ -3633,7 +4055,7 @@
       return;
     }
 
-    const minPts = (tool === 'satin') ? 4 : (tool === 'tatami' ? 3 : 2);
+    const minPts = (tool === 'satin') ? 4 : ((tool === 'tatami' || tool === 'motif') ? 3 : 2);
     if (pts.length < minPts) {
       toast(`Need at least ${minPts} points`);
       return;
@@ -3668,6 +4090,7 @@
         color: state.activeColor, points: pts, holes: [],
         spacing: d.tatamiSpacing, stitchLen: d.tatamiLen, stagger: d.tatamiStagger,
         angle: d.tatamiAngle, underlay: d.tatamiUnderlay, pullComp: d.pullComp,
+        sawtooth: d.sawtooth || 0,
         hidden: false, locked: false,
       };
     } else if (tool === 'manual') {
@@ -3678,9 +4101,33 @@
     } else if (tool === 'sequin') {
       obj = {
         id: uid('seq'), name: `Sequin ${state.objects.length + 1}`, type: 'sequin',
-        color: state.activeColor, points: pts, closed: d.sequinMode === 'fill',
-        sequinMode: d.sequinMode, sequinSize: d.sequinSize,
-        sequinSpacing: d.sequinSpacing, sequinFix: d.sequinFix,
+        color: state.activeColor, points: pts, closed: d.sequinMode === 'fill' || d.sequinMode === 'wave',
+        sequinMode: d.sequinMode, sequinSize: d.sequinSize, sequinSize2: d.sequinSize2,
+        sequinDual: d.sequinDual, sequinColor: d.sequinColor, sequinColor2: d.sequinColor2,
+        sequinShape: d.sequinShape, sequinSpacing: d.sequinSpacing, sequinFix: d.sequinFix,
+        hidden: false, locked: false,
+      };
+    } else if (tool === 'bead') {
+      obj = {
+        id: uid('bed'), name: `Moti/Bead ${state.objects.length + 1}`, type: 'bead',
+        color: state.activeColor, points: pts, closed: d.beadMode === 'fill' || d.beadMode === 'wave',
+        beadMode: d.beadMode, beadSize: d.beadSize, beadSpacing: d.beadSpacing,
+        beadShape: d.beadShape, beadColor: d.beadColor, beadFix: d.beadFix,
+        hidden: false, locked: false,
+      };
+    } else if (tool === 'cording') {
+      obj = {
+        id: uid('crd'), name: `Cording ${state.objects.length + 1}`, type: 'cording',
+        color: state.activeColor, points: pts, closed: false,
+        cordStyle: d.cordStyle, cordWidth: d.cordWidth, cordPitch: d.cordPitch,
+        hidden: false, locked: false,
+      };
+    } else if (tool === 'motif') {
+      obj = {
+        id: uid('mtf'), name: `Motif Fill ${state.objects.length + 1}`, type: 'motif',
+        color: state.activeColor, points: pts, closed: true,
+        motifPattern: d.motifPattern, motifSize: d.motifSize,
+        motifGap: d.motifGap, motifAngle: d.motifAngle,
         hidden: false, locked: false,
       };
     }
@@ -4048,7 +4495,8 @@
     // Tool shortcuts
     const toolMap = {
       v: 'select', r: 'reshape', l: 'run', a: 'satin', c: 'satin_border',
-      f: 'tatami', h: 'hole', m: 'manual', q: 'sequin', t: 'text',
+      f: 'tatami', h: 'hole', m: 'manual', q: 'sequin', e: 'bead',
+      i: 'cording', u: 'motif', t: 'text',
       o: 'ellipse', b: 'rect', k: 'measure', p: 'pan',
     };
     if (!e.ctrlKey && !e.metaKey && !e.altKey && toolMap[key]) {
@@ -4368,6 +4816,61 @@
     return row;
   }
 
+  function mkColorInput(label, val, onChange) {
+    const row = document.createElement('div');
+    row.className = 'prop-row';
+    const lab = document.createElement('label');
+    lab.textContent = label;
+    const inp = document.createElement('input');
+    inp.type = 'color'; inp.value = val || '#fde047';
+    inp.style.width = '100%'; inp.style.height = '24px'; inp.style.padding = '1px';
+    inp.style.background = 'var(--bg)'; inp.style.border = '1px solid var(--border)'; inp.style.borderRadius = '4px';
+    inp.addEventListener('change', () => onChange(inp.value));
+    row.append(lab, inp);
+    return row;
+  }
+
+  function mirrorCopySelected(axis) {
+    if (!state.selectedIds.length) return;
+    pushHistory();
+    const newIds = [];
+    for (const id of state.selectedIds) {
+      const o = state.objects.find((x) => x.id === id);
+      if (!o) continue;
+      const clone = JSON.parse(JSON.stringify(o));
+      clone.id = uid(o.type);
+      clone.name = `${o.name} M${axis.toUpperCase()}`;
+      scaleObject(clone, 0, 0, axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1);
+      state.objects.push(clone);
+      newIds.push(clone.id);
+    }
+    state.selectedIds = newIds;
+    recomputeAll(); renderAllUI(); saveAuto();
+    toast(`Mirror ${axis.toUpperCase()} copy created`);
+  }
+
+  function radialArraySelected(copies) {
+    if (!state.selectedIds.length || copies < 2) return;
+    pushHistory();
+    const added = [];
+    for (let k = 1; k < copies; k++) {
+      const rad = (k * Math.PI * 2) / copies;
+      for (const id of state.selectedIds) {
+        const o = state.objects.find((x) => x.id === id);
+        if (!o) continue;
+        const clone = JSON.parse(JSON.stringify(o));
+        clone.id = uid(o.type);
+        clone.name = `${o.name} R${k}`;
+        rotateObject(clone, 0, 0, rad);
+        state.objects.push(clone);
+        added.push(clone.id);
+      }
+    }
+    state.selectedIds = [...state.selectedIds, ...added];
+    recomputeAll(); renderAllUI(); saveAuto();
+    toast(`${copies}-Way Mandala Array created!`);
+  }
+
   function renderPropsPanel() {
     const panel = document.getElementById('tabProps');
     panel.innerHTML = '';
@@ -4377,10 +4880,12 @@
 
     if (sel && !isMulti) {
       const cached = stitchCache.get(sel.id);
-      // Header info & actions
+      const countExtra = sel.type === 'sequin'
+        ? ` · ${cached?.sequins?.length || 0} seq`
+        : (sel.type === 'bead' ? ` · ${cached?.beads?.length || 0} beads` : '');
       const secTop = document.createElement('div');
       secTop.className = 'insp-section';
-      secTop.innerHTML = `<div class="insp-title"><span>${sel.name} (${sel.type.replace('_',' ')})</span><span style="font-family:var(--font-mono);color:var(--accent)">${(cached?.stitchCount||0).toLocaleString()} st</span></div>`;
+      secTop.innerHTML = `<div class="insp-title"><span>${sel.name} (${sel.type.replace('_',' ')})</span><span style="font-family:var(--font-mono);color:var(--accent)">${(cached?.stitchCount||0).toLocaleString()} st${countExtra}</span></div>`;
       const nameInp = document.createElement('input');
       nameInp.type = 'text'; nameInp.value = sel.name;
       nameInp.onchange = () => { sel.name = nameInp.value || sel.name; renderObjectList(); saveAuto(); };
@@ -4396,6 +4901,18 @@
         mkBtn('Del', deleteSelected, 'danger')
       );
       secTop.appendChild(actRow);
+
+      // Mirror & Radial Mandala Array controls (huge time-saver for necklines/buti/mandala!)
+      const symRow = document.createElement('div');
+      symRow.className = 'btn-row';
+      symRow.append(
+        mkBtn('Mir H', () => mirrorCopySelected('x')),
+        mkBtn('Mir V', () => mirrorCopySelected('y')),
+        mkBtn('4×', () => radialArraySelected(4)),
+        mkBtn('6×', () => radialArraySelected(6)),
+        mkBtn('8×', () => radialArraySelected(8)),
+      );
+      secTop.appendChild(symRow);
 
       // Update helper
       const patch = (key, value) => {
@@ -4425,6 +4942,7 @@
           mkNumInput('Angle (°)', sel.angle, 0, 180, 5, (v) => patch('angle', v)),
           mkNumInput('Stagger', sel.stagger, 0, 0.5, 0.05, (v) => patch('stagger', v)),
           mkNumInput('Pull Comp', sel.pullComp, 0, 1.2, 0.05, (v) => patch('pullComp', v)),
+          mkNumInput('Sawtooth (mm)', sel.sawtooth || 0, 0, 6, 0.2, (v) => patch('sawtooth', v)),
           mkSelectInput('Underlay', sel.underlay, [['none','None'],['edge','Edge Run'],['lattice','Lattice'],['both','Edge+Lattice']], (v) => patch('underlay', v)),
         );
         const holeBtn = mkBtn('+ Add Hole Cutout (H)', () => setTool('hole'));
@@ -4447,10 +4965,37 @@
         );
       } else if (sel.type === 'sequin') {
         grid.append(
-          mkSelectInput('Mode', sel.sequinMode, [['path','Along Path'],['fill','Area Fill']], (v) => { patch('sequinMode', v); }),
-          mkNumInput('Size (mm)', sel.sequinSize, 2, 12, 0.5, (v) => patch('sequinSize', v)),
+          mkSelectInput('Mode', sel.sequinMode, [['path','Along Path'],['fill','Grid Fill'],['wave','Wave Fill']], (v) => patch('sequinMode', v)),
+          mkSelectInput('Shape', sel.sequinShape || 'round', [['round','Round'],['flower','Flower'],['star','Star'],['square','Square']], (v) => patch('sequinShape', v)),
+          mkNumInput('Size 1 (mm)', sel.sequinSize, 2, 12, 0.5, (v) => patch('sequinSize', v)),
           mkNumInput('Spacing (mm)', sel.sequinSpacing, 1.5, 20, 0.2, (v) => patch('sequinSpacing', v)),
-          mkSelectInput('Fix Stitch', sel.sequinFix, [['single','Single'],['v','V-Tack'],['cross','Star/Cross']], (v) => patch('sequinFix', v)),
+          mkColorInput('Color 1', sel.sequinColor || '#fde047', (v) => patch('sequinColor', v)),
+          mkSelectInput('Fix Stitch', sel.sequinFix, [['single','Single'],['v','V-Tack'],['y','Y-Tack'],['cross','Star/Cross']], (v) => patch('sequinFix', v)),
+          mkSelectInput('Multi-Sequin', sel.sequinDual ? 'dual' : 'single', [['single','Single Seq'],['dual','Dual Alternate']], (v) => patch('sequinDual', v === 'dual')),
+          mkNumInput('Size 2 (mm)', sel.sequinSize2 || 3, 1.8, 12, 0.5, (v) => patch('sequinSize2', v)),
+          mkColorInput('Color 2', sel.sequinColor2 || '#e2e8f0', (v) => patch('sequinColor2', v)),
+        );
+      } else if (sel.type === 'bead') {
+        grid.append(
+          mkSelectInput('Mode', sel.beadMode || 'path', [['path','Along Path'],['fill','Area Fill'],['wave','Wave Fill']], (v) => patch('beadMode', v)),
+          mkSelectInput('Moti Shape', sel.beadShape || 'pearl', [['pearl','Pearl (মতি)'],['crystal','Crystal/Dana'],['bugle','Bugle/Nalki'],['teardrop','Teardrop'],['diamond','Diamond/Kundan']], (v) => patch('beadShape', v)),
+          mkNumInput('Size (mm)', sel.beadSize || 4.5, 2, 12, 0.5, (v) => patch('beadSize', v)),
+          mkNumInput('Spacing (mm)', sel.beadSpacing || 5.2, 1.8, 22, 0.2, (v) => patch('beadSpacing', v)),
+          mkColorInput('Bead Color', sel.beadColor || '#f8fafc', (v) => patch('beadColor', v)),
+          mkSelectInput('Fix Stitch', sel.beadFix || 'loop', [['loop','Bead Loop'],['v','V-Tack'],['single','Single'],['cross','Cross Lock']], (v) => patch('beadFix', v)),
+        );
+      } else if (sel.type === 'cording') {
+        grid.append(
+          mkSelectInput('Cord Style', sel.cordStyle || 'chain', [['chain','Chain Stitch'],['braid','Braided Cord'],['zigzag_cord','Zigzag Cord'],['couching','Couching Tack']], (v) => patch('cordStyle', v)),
+          mkNumInput('Width (mm)', sel.cordWidth || 2.6, 0.8, 10, 0.2, (v) => patch('cordWidth', v)),
+          mkNumInput('Pitch (mm)', sel.cordPitch || 3.2, 1.2, 12, 0.2, (v) => patch('cordPitch', v)),
+        );
+      } else if (sel.type === 'motif') {
+        grid.append(
+          mkSelectInput('Pattern', sel.motifPattern || 'diamond', [['diamond','Diamond Jali'],['flower','Flower'],['star','Star'],['wave','Wave'],['zigzag','Zigzag'],['grid','Check Grid']], (v) => patch('motifPattern', v)),
+          mkNumInput('Motif Size', sel.motifSize || 7.5, 2.5, 24, 0.5, (v) => patch('motifSize', v)),
+          mkNumInput('Gap (mm)', sel.motifGap || 9.0, 2.5, 30, 0.5, (v) => patch('motifGap', v)),
+          mkNumInput('Angle (°)', sel.motifAngle || 0, 0, 180, 5, (v) => patch('motifAngle', v)),
         );
       } else if (sel.type === 'text') {
         const tr = document.createElement('div'); tr.className = 'prop-row full';
@@ -4482,10 +5027,11 @@
       sec.className = 'insp-section';
       sec.innerHTML = `<div class="insp-title">${state.selectedIds.length} Objects Selected</div>`;
       const row = document.createElement('div'); row.className = 'btn-row';
-      row.innerHTML = '';
       const mkBtn = (txt, fn, cls='') => { const b = document.createElement('button'); b.className = 'sm-btn ' + cls; b.textContent = txt; b.onclick = fn; return b; };
       row.append(mkBtn('Flip H', () => flipSelected('x')), mkBtn('Flip V', () => flipSelected('y')), mkBtn('Dup', duplicateSelected), mkBtn('Del', deleteSelected, 'danger'));
-      sec.appendChild(row);
+      const sym = document.createElement('div'); sym.className = 'btn-row';
+      sym.append(mkBtn('Mir H', () => mirrorCopySelected('x')), mkBtn('Mir V', () => mirrorCopySelected('y')), mkBtn('4×', () => radialArraySelected(4)), mkBtn('6×', () => radialArraySelected(6)));
+      sec.append(row, sym);
       panel.appendChild(sec);
     } else {
       // Active tool defaults!
@@ -4499,23 +5045,25 @@
         mkSelectInput('Run Style', d.runStyle, [['single','Single'],['double','Double'],['triple','Triple']], (v) => d.runStyle = v),
         mkNumInput('Run Len (mm)', d.stitchLen, 0.8, 8, 0.2, (v) => d.stitchLen = v),
         mkNumInput('Tatami Gap', d.tatamiSpacing, 0.24, 2, 0.02, (v) => d.tatamiSpacing = v),
-        mkNumInput('Tatami Ang°', d.tatamiAngle, 0, 180, 5, (v) => d.tatamiAngle = v),
-        mkNumInput('Satin Gap', d.satinSpacing, 0.22, 1.5, 0.02, (v) => d.satinSpacing = v),
-        mkNumInput('Border W', d.satinBorderW, 0.8, 12, 0.2, (v) => d.satinBorderW = v),
+        mkNumInput('Sawtooth', d.sawtooth || 0, 0, 6, 0.2, (v) => d.sawtooth = v),
         mkNumInput('Sequin (mm)', d.sequinSize, 2, 12, 0.5, (v) => d.sequinSize = v),
+        mkSelectInput('Seq Mode', d.sequinMode, [['path','Path'],['fill','Grid'],['wave','Wave']], (v) => d.sequinMode = v),
+        mkNumInput('Moti (mm)', d.beadSize, 2, 12, 0.5, (v) => d.beadSize = v),
+        mkSelectInput('Moti Shape', d.beadShape, [['pearl','Pearl'],['crystal','Crystal'],['bugle','Bugle'],['teardrop','Drop'],['diamond','Diamond']], (v) => d.beadShape = v),
         mkSelectInput('Shape Fill', d.shapeFill, [['tatami','Tatami'],['satin_border','Satin'],['triple','Triple Run'],['run','Run']], (v) => d.shapeFill = v),
+        mkSelectInput('Cord Style', d.cordStyle, [['chain','Chain'],['braid','Braid'],['zigzag_cord','Zigzag'],['couching','Couch']], (v) => d.cordStyle = v),
       );
       sec.appendChild(grid);
       panel.appendChild(sec);
 
       const quick = document.createElement('div');
       quick.className = 'insp-section';
-      quick.innerHTML = `<div class="insp-title">Design Summary</div>
-        <div style="color:var(--text-muted);font-size:11px;line-height:1.5">
+      quick.innerHTML = `<div class="insp-title">Production & Costing</div>
+        <div style="color:var(--text-muted);font-size:11px;line-height:1.55">
           <b>${state.objects.length}</b> objects · <b>${state.stats.stitches.toLocaleString()}</b> stitches<br/>
           Size: <b>${state.stats.width.toFixed(1)} × ${state.stats.height.toFixed(1)} mm</b><br/>
-          Thread length: <b>${(state.stats.lengthMm / 1000).toFixed(2)} m</b><br/>
-          Jumps/Trims: <b>${state.stats.jumps}</b> · Color Changes: <b>${state.stats.colorChanges || 0}</b>
+          Thread: <b>${(state.stats.lengthMm / 1000).toFixed(2)} m</b> · Jumps: <b>${state.stats.jumps}</b><br/>
+          Sequins: <b>${state.stats.sequinCount || 0} pcs</b> · Moti/Beads: <b>${state.stats.beadCount || 0} pcs</b>
         </div>`;
       panel.appendChild(quick);
     }
@@ -4529,22 +5077,27 @@
       <div class="stat-card"><div class="stat-label">${isBn ? 'রং' : 'Colors'}</div><div class="stat-value">${state.stats.colors}</div></div>
       <div class="stat-card"><div class="stat-label">${isBn ? 'সুতা (মি)' : 'Thread (m)'}</div><div class="stat-value">${(state.stats.lengthMm/1000).toFixed(2)}</div></div>
       <div class="stat-card"><div class="stat-label">${isBn ? 'জাম্প' : 'Jumps'}</div><div class="stat-value">${state.stats.jumps}</div></div>
+      <div class="stat-card"><div class="stat-label">${isBn ? 'সিকুইন' : 'Sequins'}</div><div class="stat-value">${state.stats.sequinCount || 0}</div></div>
+      <div class="stat-card"><div class="stat-label">${isBn ? 'মতি / বিড' : 'Moti/Bead'}</div><div class="stat-value">${state.stats.beadCount || 0}</div></div>
     `;
 
     const list = document.getElementById('objectList');
     list.innerHTML = '';
-    const iconMap = { run: 'RN', satin: 'SA', satin_border: 'SB', tatami: 'TT', sequin: 'SQ', text: 'TX', manual: 'MN' };
+    const iconMap = { run: 'RN', satin: 'SA', satin_border: 'SB', tatami: 'TT', sequin: 'SQ', bead: 'BD', cording: 'CD', motif: 'MF', text: 'TX', manual: 'MN' };
 
     state.objects.forEach((obj, idx) => {
       const cached = stitchCache.get(obj.id);
+      const extra = obj.type === 'sequin'
+        ? ` · ${cached?.sequins?.length || 0} seq`
+        : (obj.type === 'bead' ? ` · ${cached?.beads?.length || 0} pcs` : '');
       const item = document.createElement('div');
       item.className = 'obj-item' + (state.selectedIds.includes(obj.id) ? ' selected' : '');
       item.innerHTML = `
-        <div class="obj-swatch" style="background:${obj.color}"></div>
+        <div class="obj-swatch" style="background:${obj.type === 'bead' ? (obj.beadColor || obj.color) : obj.color}"></div>
         <div class="obj-type-badge">${iconMap[obj.type] || 'OB'}</div>
         <div class="obj-meta">
           <div class="obj-name">${obj.name}</div>
-          <div class="obj-sub">${(cached?.stitchCount||0).toLocaleString()} st</div>
+          <div class="obj-sub">${(cached?.stitchCount||0).toLocaleString()} st${extra}</div>
         </div>
         <div class="obj-actions">
           <button title="Move Up" data-act="up">▲</button>
@@ -4690,7 +5243,12 @@
       if (d) body += `<path d="${d}" fill="none" stroke="${obj.color}" stroke-width="0.34" stroke-linecap="round" stroke-linejoin="round"/>`;
       if (c.sequins) {
         for (const q of c.sequins) {
-          body += `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${(q.size/2).toFixed(2)}" fill="#fde68a" stroke="#b45309" stroke-width="0.2"/>`;
+          body += `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${(q.size/2).toFixed(2)}" fill="${q.color || '#fde047'}" stroke="#78350f" stroke-width="0.2"/>`;
+        }
+      }
+      if (c.beads) {
+        for (const b of c.beads) {
+          body += `<circle cx="${b.x.toFixed(2)}" cy="${b.y.toFixed(2)}" r="${(b.size/2).toFixed(2)}" fill="${b.color || '#f8fafc'}" stroke="#64748b" stroke-width="0.22"/>`;
         }
       }
     }
