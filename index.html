@@ -992,9 +992,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3l7 18 2.5-7L21 11.5z"/></svg>
       <span class="hk">V</span>
     </button>
-    <button class="tool-btn" data-tool="reshape" title="Reshape Nodes & Angle [R]">
+    <button class="tool-btn" data-tool="reshape" title="Smart Reshape: Add/Del Nodes & Angle [R]">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20c4-12 12-12 16-16"/><rect x="2" y="18" width="4" height="4"/><rect x="18" y="2" width="4" height="4"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></svg>
       <span class="hk">R</span>
+    </button>
+    <button class="tool-btn" data-tool="knife" title="Knife / Split Cut & Sequin Segmentation [X]">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+      <span class="hk">X</span>
     </button>
 
     <div class="tool-sep"></div>
@@ -1317,7 +1321,8 @@
       <div style="color:var(--text-muted);font-size:11.5px;line-height:1.5" id="helpIntro"></div>
       <div class="shortcut-grid">
         <div class="sc-row"><span>Select / Move</span><kbd>V</kbd></div>
-        <div class="sc-row"><span>Reshape Nodes & Angle</span><kbd>R</kbd></div>
+        <div class="sc-row"><span>Reshape (Add/Del Nodes)</span><kbd>R</kbd></div>
+        <div class="sc-row"><span>Knife / Split Cut</span><kbd>X</kbd></div>
         <div class="sc-row"><span>Run / Triple Run</span><kbd>L</kbd></div>
         <div class="sc-row"><span>Satin Column (Input A)</span><kbd>A</kbd></div>
         <div class="sc-row"><span>Satin Border (Input C)</span><kbd>C</kbd></div>
@@ -1389,7 +1394,8 @@
       helpIntro: '<strong>Digitizing Tip:</strong> Just like industrial CAD software, use <b>Left-Click</b> for sharp corners and <b>Right-Click</b> for smooth curves. Press <b>Enter</b> to generate stitches, <b>Backspace</b> to remove the last node, and <b>Space+Drag</b> to pan.',
       hints: {
         select: ['Select', 'Click to select · Drag to move · Handles to scale/rotate · Wheel zoom'],
-        reshape: ['Reshape', 'Drag nodes · Right-click node: Curve/Corner · Drag edge to add node · Drag angle line'],
+        reshape: ['Smart Reshape (R)', 'Drag node · Click edge: ADD node · Del/Alt+Click: DELETE node · Right-click: Curve/Corner'],
+        knife: ['Knife / Split Cut (X)', 'Select object, draw cut line across it (2+ pts) · Enter: split shape / sequin area'],
         run: ['Run Stitch', 'Left-click: sharp · Right-click: curve · Enter: generate stitch path'],
         satin: ['Satin Column (A)', 'Click alternating Left / Right rail points · Right-click for curve · Enter: finish'],
         satin_border: ['Satin Border (C)', 'Trace centerline path · Right-click for curve · Enter: generate satin border'],
@@ -1435,7 +1441,8 @@
       helpIntro: '<strong>টিপস (কিবোর্ড ও মাউস):</strong> তীক্ষ্ণ কোণার জন্য <b>Left-Click</b> এবং মসৃণ কার্ভের জন্য <b>Right-Click</b> ব্যবহার করুন। স্টিচ তৈরি করতে <b>Enter</b>, শেষ পয়েন্ট মুছতে <b>Backspace</b> এবং ক্যানভাস সরাতে <b>Space+Drag</b> ব্যবহার করুন।',
       hints: {
         select: ['সিলেক্ট', 'ক্লিক: সিলেক্ট · ড্র্যাগ: সরান · হ্যান্ডেল দিয়ে ছোট-বড়/ঘোরান'],
-        reshape: ['রিশেপ', 'পয়েন্ট টানুন · Right-Click: কার্ভ/কর্নার · অ্যাঙ্গেল লাইন ঘোরান'],
+        reshape: ['স্মার্ট রিশেপ (R)', 'নোড টানুন · দাগে ক্লিক: নতুন নোড যোগ · Del/Alt+Click: নোড বাদ · Right-Click: কার্ভ'],
+        knife: ['নাইফ / স্প্লিট কাট (X)', 'অবজেক্ট সিলেক্ট করে মাঝ দিয়ে কাটার লাইন আঁকুন (২+ পয়েন্ট) · Enter: দুই ভাগ করুন'],
         run: ['রান স্টিচ', 'Left-click: কর্নার · Right-click: কার্ভ · Enter: শেষ করুন'],
         satin: ['সাটিন কলাম (A)', 'পর্যায়ক্রমে বাম ও ডান রেল পয়েন্ট ক্লিক করুন · Enter: স্টিচ তৈরি'],
         satin_border: ['সাটিন বর্ডার (C)', 'মাঝখানের লাইন আঁকুন · Right-click: কার্ভ · Enter: শেষ করুন'],
@@ -1599,6 +1606,8 @@
 
     objects: [],
     selectedIds: [],
+    selectedNode: null, // { kind: 'main'|'hole', holeIdx?, index }
+    hoverEdge: null,    // { kind: 'main'|'hole', holeIdx?, insertIdx, x, y }
 
     // Camera (screen = center + (world - cam) * zoom)
     camX: 0,
@@ -3777,11 +3786,56 @@
           ctx.beginPath(); ctx.arc(c.x, c.y, 5, 0, Math.PI * 2); ctx.fill();
         }
 
+        // Start (Green ◇) and End (Red +) markers
+        const cachedObj = stitchCache.get(obj.id);
+        if (cachedObj && cachedObj.stitches && cachedObj.stitches.length >= 2) {
+          const st0 = worldToScreen(cachedObj.stitches[0].x, cachedObj.stitches[0].y);
+          const stLast = worldToScreen(cachedObj.stitches[cachedObj.stitches.length - 1].x, cachedObj.stitches[cachedObj.stitches.length - 1].y);
+          ctx.save();
+          ctx.fillStyle = '#22c55e';
+          ctx.strokeStyle = '#052e16';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(st0.x, st0.y - 6); ctx.lineTo(st0.x + 6, st0.y);
+          ctx.lineTo(st0.x, st0.y + 6); ctx.lineTo(st0.x - 6, st0.y);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(stLast.x - 6, stLast.y); ctx.lineTo(stLast.x + 6, stLast.y);
+          ctx.moveTo(stLast.x, stLast.y - 6); ctx.lineTo(stLast.x, stLast.y + 6);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Hover edge "+" insert preview
+        if (state.hoverEdge) {
+          const hp = worldToScreen(state.hoverEdge.x, state.hoverEdge.y);
+          ctx.save();
+          ctx.fillStyle = '#22c55e';
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(hp.x, hp.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(hp.x - 3, hp.y); ctx.lineTo(hp.x + 3, hp.y);
+          ctx.moveTo(hp.x, hp.y - 3); ctx.lineTo(hp.x, hp.y + 3);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         // Draw editable nodes (Square = Corner, Circle = Curve)
-        const drawNode = (pt, col = '#38bdf8') => {
+        const drawNode = (pt, col = '#38bdf8', isSel = false) => {
           const p = worldToScreen(pt.x, pt.y);
-          ctx.fillStyle = '#0f172a';
-          ctx.strokeStyle = col;
+          if (isSel) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.fillStyle = isSel ? '#f59e0b' : '#0f172a';
+          ctx.strokeStyle = isSel ? '#fff' : col;
           ctx.lineWidth = 2;
           if (pt.curve) {
             ctx.beginPath(); ctx.arc(p.x, p.y, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -3790,8 +3844,17 @@
             ctx.strokeRect(p.x - 4, p.y - 4, 8, 8);
           }
         };
-        obj.points.forEach((pt, idx) => drawNode(pt, obj.type === 'satin' && idx % 2 === 1 ? '#fb7185' : '#38bdf8'));
-        if (obj.holes) obj.holes.forEach((h) => h.forEach((pt) => drawNode(pt, '#fb7185')));
+        const sn = state.selectedNode;
+        obj.points.forEach((pt, idx) => drawNode(
+          pt,
+          obj.type === 'satin' && idx % 2 === 1 ? '#fb7185' : '#38bdf8',
+          !!(sn && sn.kind === 'main' && sn.index === idx)
+        ));
+        if (obj.holes) obj.holes.forEach((h, hi) => h.forEach((pt, idx) => drawNode(
+          pt,
+          '#fb7185',
+          !!(sn && sn.kind === 'hole' && sn.holeIdx === hi && sn.index === idx)
+        )));
         ctx.restore();
       }
     }
@@ -3801,7 +3864,18 @@
       ctx.save();
       const previewPts = [...state.drawingPts, { x: state.hoverWorld.x, y: state.hoverWorld.y, curve: state.drawNextCurve }];
 
-      if (state.activeTool === 'satin') {
+      if (state.activeTool === 'knife') {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        previewPts.forEach((pt, i) => {
+          const p = worldToScreen(pt.x, pt.y);
+          i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (state.activeTool === 'satin') {
         // Show alternating rail preview
         const l = [], r = [];
         previewPts.forEach((pt, i) => (i % 2 === 0 ? l : r).push(pt));
@@ -3946,6 +4020,420 @@
     return null;
   }
 
+  /* Smart Reshape & Knife / Sequin Segmentation Geometry */
+  function pointToSegDist(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay;
+    const lenSq = dx * dx + dy * dy;
+    let t = lenSq > 1e-9 ? ((px - ax) * dx + (py - ay) * dy) / lenSq : 0;
+    t = clamp(t, 0, 1);
+    const x = ax + t * dx, y = ay + t * dy;
+    return { dist: Math.hypot(px - x, py - y), t, x, y };
+  }
+
+  function hitTestEdge(obj, sx, sy) {
+    if (!obj || !obj.points || obj.points.length < 2) return null;
+    const maxPx = 9;
+    let best = null;
+    const checkList = (arr, kind, holeIdx, isClosed, step = 1, startOffset = 0) => {
+      const sub = [];
+      for (let i = startOffset; i < arr.length; i += step) sub.push({ pt: arr[i], origIdx: i });
+      const segs = isClosed ? sub.length : sub.length - 1;
+      for (let i = 0; i < segs; i++) {
+        const A = sub[i], B = sub[(i + 1) % sub.length];
+        const pa = worldToScreen(A.pt.x, A.pt.y);
+        const pb = worldToScreen(B.pt.x, B.pt.y);
+        const res = pointToSegDist(sx, sy, pa.x, pa.y, pb.x, pb.y);
+        if (res.dist < maxPx && res.t > 0.08 && res.t < 0.92 && (!best || res.dist < best.pxDist)) {
+          const wp = screenToWorld(res.x, res.y);
+          best = {
+            kind,
+            holeIdx,
+            insertIdx: A.origIdx + step,
+            x: wp.x,
+            y: wp.y,
+            pxDist: res.dist,
+            curve: !!(A.pt.curve || B.pt.curve),
+          };
+        }
+      }
+    };
+    if (obj.type === 'satin') {
+      checkList(obj.points, 'main', -1, false, 2, 0);
+      checkList(obj.points, 'main', -1, false, 2, 1);
+    } else {
+      const closed = !!obj.closed || obj.type === 'tatami' || obj.type === 'motif';
+      checkList(obj.points, 'main', -1, closed, 1, 0);
+      if (obj.holes) {
+        obj.holes.forEach((h, hi) => checkList(h, 'hole', hi, true, 1, 0));
+      }
+    }
+    return best;
+  }
+
+  function deleteSelectedNode() {
+    const obj = state.objects.find((o) => o.id === state.selectedIds[0]);
+    const sn = state.selectedNode;
+    if (!obj || !sn || !obj.points) return false;
+    if (sn.kind === 'main') {
+      const minPts = (obj.type === 'tatami' || obj.type === 'motif' || obj.closed) ? 3 : (obj.type === 'satin' ? 4 : 2);
+      if (obj.type === 'satin') {
+        if (obj.points.length <= 4) { toast('Satin column needs at least 2 rail pairs'); return false; }
+        pushHistory();
+        const pairIdx = Math.floor(sn.index / 2) * 2;
+        obj.points.splice(pairIdx, 2);
+      } else {
+        if (obj.points.length <= minPts) { toast(`Minimum ${minPts} nodes required`); return false; }
+        pushHistory();
+        obj.points.splice(sn.index, 1);
+      }
+      state.selectedNode = null;
+    } else if (sn.kind === 'hole' && obj.holes && obj.holes[sn.holeIdx]) {
+      const h = obj.holes[sn.holeIdx];
+      if (h.length <= 3) { toast('Hole needs at least 3 nodes'); return false; }
+      pushHistory();
+      h.splice(sn.index, 1);
+      state.selectedNode = null;
+    } else return false;
+    recomputeAll(); renderAllUI(); saveAuto();
+    toast('Node deleted');
+    return true;
+  }
+
+  function segIntersect(a, b, c, d) {
+    const rX = b.x - a.x, rY = b.y - a.y;
+    const sX = d.x - c.x, sY = d.y - c.y;
+    const denom = rX * sY - rY * sX;
+    if (Math.abs(denom) < 1e-9) return null;
+    const qpx = c.x - a.x, qpy = c.y - a.y;
+    const t = (qpx * sY - qpy * sX) / denom;
+    const u = (qpx * rY - qpy * rX) / denom;
+    if (t >= -1e-6 && t <= 1 + 1e-6 && u >= -1e-6 && u <= 1 + 1e-6) {
+      return {
+        x: a.x + clamp(t, 0, 1) * rX,
+        y: a.y + clamp(t, 0, 1) * rY,
+        t: clamp(t, 0, 1),
+        u: clamp(u, 0, 1),
+      };
+    }
+    return null;
+  }
+
+  function extendCutPolyline(cutPts, pad = 250) {
+    const out = cutPts.map((p) => ({ x: p.x, y: p.y }));
+    if (out.length < 2) return out;
+    const d0 = dist(out[0], out[1]) || 1;
+    out[0] = { x: out[0].x - ((out[1].x - out[0].x) / d0) * pad, y: out[0].y - ((out[1].y - out[0].y) / d0) * pad };
+    const n = out.length;
+    const d1 = dist(out[n - 2], out[n - 1]) || 1;
+    out[n - 1] = { x: out[n - 1].x + ((out[n - 1].x - out[n - 2].x) / d1) * pad, y: out[n - 1].y + ((out[n - 1].y - out[n - 2].y) / d1) * pad };
+    return out;
+  }
+
+  function cleanPoly(pts, minGap = 0.22) {
+    const out = [];
+    for (const p of pts) {
+      if (!out.length || dist(out[out.length - 1], p) > minGap) {
+        out.push({ x: p.x, y: p.y, curve: false });
+      }
+    }
+    if (out.length > 2 && dist(out[0], out[out.length - 1]) < minGap) out.pop();
+    return out;
+  }
+
+  function splitClosedPolygonByCut(rawNodes, cutPts) {
+    const poly = buildSmoothPolyline(rawNodes, true);
+    const n = poly.length;
+    if (n < 3 || cutPts.length < 2) return null;
+    const b = polygonBounds(poly);
+    const pad = Math.max(b.w, b.h, 10) * 1.5;
+    const cut = extendCutPolyline(cutPts, pad);
+
+    const hits = [];
+    for (let i = 0; i < n; i++) {
+      const a = poly[i], bb = poly[(i + 1) % n];
+      for (let j = 0; j < cut.length - 1; j++) {
+        const hit = segIntersect(a, bb, cut[j], cut[j + 1]);
+        if (hit) {
+          const hitObj = { x: hit.x, y: hit.y, polyPos: i + hit.t, cutPos: j + hit.u, polyEdge: i, cutSeg: j };
+          if (!hits.some((h) => dist(h, hitObj) < 0.15)) hits.push(hitObj);
+        }
+      }
+    }
+    if (hits.length < 2) return null;
+    hits.sort((a, b) => a.cutPos - b.cutPos);
+
+    // Pick first consecutive intersection pair whose midpoint is strictly inside poly
+    let h1 = null, h2 = null;
+    for (let i = 0; i < hits.length - 1; i++) {
+      const mid = lerpPt(hits[i], hits[i + 1], 0.5);
+      // For multi-point cut, sample intermediate cut vertex if present
+      let testPt = mid;
+      if (Math.floor(hits[i + 1].cutPos) > hits[i].cutSeg) {
+        const vIdx = hits[i].cutSeg + 1;
+        if (vIdx < cut.length - 1) testPt = cut[vIdx];
+      }
+      if (pointInPolygon(testPt, poly)) { h1 = hits[i]; h2 = hits[i + 1]; break; }
+    }
+    if (!h1 || !h2) { h1 = hits[0]; h2 = hits[1]; }
+
+    const bridge = [{ x: h1.x, y: h1.y }];
+    for (let k = h1.cutSeg + 1; k <= h2.cutSeg; k++) {
+      if (k < cut.length) bridge.push({ x: cut[k].x, y: cut[k].y });
+    }
+    bridge.push({ x: h2.x, y: h2.y });
+
+    const walkPoly = (startHit, endHit) => {
+      const arc = [];
+      let idx = (startHit.polyEdge + 1) % n;
+      let guard = 0;
+      while (idx !== (endHit.polyEdge + 1) % n && guard++ <= n + 2) {
+        arc.push({ x: poly[idx].x, y: poly[idx].y });
+        idx = (idx + 1) % n;
+      }
+      return arc;
+    };
+
+    const arc12 = walkPoly(h1, h2);
+    const arc21 = walkPoly(h2, h1);
+    const polyA = cleanPoly([...bridge, ...arc21]);
+    const polyB = cleanPoly([...bridge.slice().reverse(), ...arc12]);
+    if (polyA.length < 3 || polyB.length < 3) return null;
+    return [polyA, polyB];
+  }
+
+  function splitOpenPathByCut(rawNodes, cutPts) {
+    const poly = buildSmoothPolyline(rawNodes, false);
+    if (poly.length < 2 || cutPts.length < 2) return null;
+    const cut = cutPts.length === 2 ? extendCutPolyline(cutPts, 200) : cutPts;
+    const hits = [];
+    for (let i = 0; i < poly.length - 1; i++) {
+      for (let j = 0; j < cut.length - 1; j++) {
+        const hit = segIntersect(poly[i], poly[i + 1], cut[j], cut[j + 1]);
+        if (hit) {
+          const ho = { x: hit.x, y: hit.y, pathPos: i + hit.t, edge: i };
+          if (!hits.some((h) => dist(h, ho) < 0.2)) hits.push(ho);
+        }
+      }
+    }
+    if (hits.length === 0) return null;
+    hits.sort((a, b) => a.pathPos - b.pathPos);
+    const segments = [];
+    let startPos = 0;
+    let startPt = poly[0];
+    for (const h of hits) {
+      const seg = [{ x: startPt.x, y: startPt.y, curve: false }];
+      for (let i = Math.floor(startPos) + 1; i <= h.edge; i++) {
+        seg.push({ x: poly[i].x, y: poly[i].y, curve: false });
+      }
+      seg.push({ x: h.x, y: h.y, curve: false });
+      const cleaned = cleanPoly(seg, 0.2);
+      if (cleaned.length >= 2) segments.push(cleaned);
+      startPos = h.pathPos;
+      startPt = { x: h.x, y: h.y };
+    }
+    const tail = [{ x: startPt.x, y: startPt.y, curve: false }];
+    for (let i = Math.floor(startPos) + 1; i < poly.length; i++) {
+      tail.push({ x: poly[i].x, y: poly[i].y, curve: false });
+    }
+    const cleanedTail = cleanPoly(tail, 0.2);
+    if (cleanedTail.length >= 2) segments.push(cleanedTail);
+    return segments.length >= 2 ? segments : null;
+  }
+
+  function performKnifeCut(cutPts) {
+    if (cutPts.length < 2) { toast('Draw at least 2 points to cut'); return; }
+    const targets = state.selectedIds.length > 0
+      ? state.objects.filter((o) => state.selectedIds.includes(o.id) && !o.locked && !o.hidden)
+      : state.objects.filter((o) => !o.locked && !o.hidden);
+    if (!targets.length) { toast('No object to cut'); return; }
+
+    let splitCount = 0;
+    const newObjects = [];
+    const newSelected = [];
+    let didPush = false;
+
+    for (const obj of state.objects) {
+      if (!targets.some((t) => t.id === obj.id) || !obj.points || obj.type === 'text' || obj.type === 'manual') {
+        newObjects.push(obj);
+        continue;
+      }
+      const isArea = obj.type === 'tatami' || obj.type === 'motif' || ((obj.type === 'sequin' || obj.type === 'bead') && (obj.sequinMode === 'fill' || obj.sequinMode === 'wave' || obj.beadMode === 'fill' || obj.beadMode === 'wave'));
+      if (isArea) {
+        const res = splitClosedPolygonByCut(obj.points, cutPts);
+        if (res) {
+          if (!didPush) { pushHistory(); didPush = true; }
+          res.forEach((pts, idx) => {
+            const clone = JSON.parse(JSON.stringify(obj));
+            clone.id = uid(obj.type);
+            clone.name = `${obj.name} ${idx === 0 ? 'A' : 'B'}`;
+            clone.points = pts;
+            clone.closed = true;
+            // Distribute existing holes cleanly into whichever half contains their centroid
+            if (obj.holes && obj.holes.length) {
+              clone.holes = obj.holes.filter((h) => pointInPolygon(polygonCentroid(h), pts));
+            }
+            newObjects.push(clone);
+            newSelected.push(clone.id);
+          });
+          splitCount++;
+          continue;
+        }
+      } else if (obj.type === 'satin') {
+        // Split satin column by centerline intersection
+        const pairs = Math.floor(obj.points.length / 2);
+        const midLine = [];
+        for (let i = 0; i < pairs; i++) {
+          midLine.push({
+            x: (obj.points[i * 2].x + obj.points[i * 2 + 1].x) * 0.5,
+            y: (obj.points[i * 2].y + obj.points[i * 2 + 1].y) * 0.5,
+          });
+        }
+        const cut = cutPts.length === 2 ? extendCutPolyline(cutPts, 200) : cutPts;
+        let hitIdx = -1, hitT = 0;
+        for (let i = 0; i < midLine.length - 1 && hitIdx < 0; i++) {
+          for (let j = 0; j < cut.length - 1; j++) {
+            const h = segIntersect(midLine[i], midLine[i + 1], cut[j], cut[j + 1]);
+            if (h) { hitIdx = i; hitT = h.t; break; }
+          }
+        }
+        if (hitIdx >= 0) {
+          if (!didPush) { pushHistory(); didPush = true; }
+          const lSplit = lerpPt(obj.points[hitIdx * 2], obj.points[(hitIdx + 1) * 2], hitT);
+          const rSplit = lerpPt(obj.points[hitIdx * 2 + 1], obj.points[(hitIdx + 1) * 2 + 1], hitT);
+          const partA = [...obj.points.slice(0, (hitIdx + 1) * 2), { ...lSplit, curve: false }, { ...rSplit, curve: false }];
+          const partB = [{ ...lSplit, curve: false }, { ...rSplit, curve: false }, ...obj.points.slice((hitIdx + 1) * 2)];
+          [partA, partB].forEach((pts, idx) => {
+            if (pts.length < 4) return;
+            const clone = JSON.parse(JSON.stringify(obj));
+            clone.id = uid(obj.type);
+            clone.name = `${obj.name} ${idx === 0 ? 'A' : 'B'}`;
+            clone.points = pts;
+            newObjects.push(clone);
+            newSelected.push(clone.id);
+          });
+          splitCount++;
+          continue;
+        }
+      } else {
+        // Open or closed path (Run, Satin Border, Cording, Sequin Path, Bead Path)
+        const basePts = obj.closed ? [...obj.points, obj.points[0]] : obj.points;
+        const parts = splitOpenPathByCut(basePts, cutPts);
+        if (parts && parts.length >= 2) {
+          if (!didPush) { pushHistory(); didPush = true; }
+          parts.forEach((pts, idx) => {
+            const clone = JSON.parse(JSON.stringify(obj));
+            clone.id = uid(obj.type);
+            clone.name = `${obj.name} ${String.fromCharCode(65 + idx)}`;
+            clone.points = pts;
+            clone.closed = false;
+            newObjects.push(clone);
+            newSelected.push(clone.id);
+          });
+          splitCount++;
+          continue;
+        }
+      }
+      newObjects.push(obj);
+    }
+
+    if (splitCount > 0) {
+      state.objects = newObjects;
+      state.selectedIds = newSelected;
+      state.drawingPts = [];
+      recomputeAll(); renderAllUI(); saveAuto(); updateDrawBar();
+      toast(`Split ${splitCount} object(s) cleanly!`);
+    } else {
+      state.drawingPts = [];
+      updateDrawBar(); render();
+      toast('Cut line did not cross selected shape');
+    }
+  }
+
+  function quickSplitSelected(axis) {
+    const b = getSelectionBounds();
+    if (!b) return;
+    const p1 = axis === 'h' ? { x: b.minX - 10, y: b.cy } : { x: b.cx, y: b.minY - 10 };
+    const p2 = axis === 'h' ? { x: b.maxX + 10, y: b.cy } : { x: b.cx, y: b.maxY + 10 };
+    performKnifeCut([p1, p2]);
+  }
+
+  function batchApplyDecorStyle(obj) {
+    if (!obj || (obj.type !== 'sequin' && obj.type !== 'bead')) return;
+    const targets = state.objects.filter((o) => o.type === obj.type && o.id !== obj.id);
+    if (!targets.length) { toast(`No other ${obj.type} objects found`); return; }
+    pushHistory();
+    for (const t of targets) {
+      if (obj.type === 'sequin') {
+        t.sequinSize = obj.sequinSize;
+        t.sequinSize2 = obj.sequinSize2;
+        t.sequinDual = obj.sequinDual;
+        t.sequinColor = obj.sequinColor;
+        t.sequinColor2 = obj.sequinColor2;
+        t.sequinShape = obj.sequinShape;
+        t.sequinSpacing = obj.sequinSpacing;
+        t.sequinFix = obj.sequinFix;
+      } else {
+        t.beadSize = obj.beadSize;
+        t.beadShape = obj.beadShape;
+        t.beadColor = obj.beadColor;
+        t.beadSpacing = obj.beadSpacing;
+        t.beadFix = obj.beadFix;
+      }
+    }
+    recomputeAll(); renderAllUI(); saveAuto();
+    toast(`Updated ${targets.length + 1} ${obj.type} object(s)!`);
+  }
+
+  function convertSequinBead(obj) {
+    if (!obj) return;
+    pushHistory();
+    if (obj.type === 'sequin') {
+      obj.type = 'bead';
+      obj.name = obj.name.replace(/sequin/i, 'Moti');
+      obj.beadMode = obj.sequinMode || 'path';
+      obj.beadSize = obj.sequinSize || 4.5;
+      obj.beadSpacing = obj.sequinSpacing || 5.2;
+      obj.beadColor = obj.sequinColor || '#f8fafc';
+      obj.beadShape = 'pearl';
+      obj.beadFix = 'loop';
+      toast('Converted Sequin → Moti/Bead');
+    } else if (obj.type === 'bead') {
+      obj.type = 'sequin';
+      obj.name = obj.name.replace(/moti|bead/i, 'Sequin');
+      obj.sequinMode = obj.beadMode || 'path';
+      obj.sequinSize = obj.beadSize || 4.8;
+      obj.sequinSpacing = obj.beadSpacing || 5.2;
+      obj.sequinColor = obj.beadColor || '#fde047';
+      obj.sequinShape = 'round';
+      obj.sequinFix = 'v';
+      toast('Converted Moti/Bead → Sequin');
+    }
+    recomputeAll(); renderAllUI(); saveAuto();
+  }
+
+  function reverseObjectDirection(obj) {
+    if (!obj || !obj.points || obj.points.length < 2) return;
+    pushHistory();
+    if (obj.type === 'satin') {
+      const pairs = [];
+      for (let i = 0; i + 1 < obj.points.length; i += 2) pairs.push([obj.points[i], obj.points[i + 1]]);
+      pairs.reverse();
+      obj.points = pairs.flat();
+    } else {
+      obj.points.reverse();
+    }
+    recomputeAll(); renderAllUI(); saveAuto();
+    toast('Start / End direction reversed!');
+  }
+
+  function smoothOrSharpenAllNodes(obj, makeCurve) {
+    if (!obj || !obj.points) return;
+    pushHistory();
+    for (const p of obj.points) p.curve = makeCurve;
+    recomputeAll(); renderAllUI(); saveAuto();
+    toast(makeCurve ? 'All nodes set to Curve' : 'All nodes set to Corner');
+  }
+
   function hitTestNode(obj, sx, sy) {
     if (obj.type === 'tatami' && obj.points.length >= 3) {
       const b = polygonBounds(obj.points);
@@ -4032,12 +4520,17 @@
     saveAuto();
   }
 
-  const DRAWING_TOOLS = new Set(['run', 'satin', 'satin_border', 'tatami', 'hole', 'manual', 'sequin', 'bead', 'cording', 'motif']);
+  const DRAWING_TOOLS = new Set(['run', 'satin', 'satin_border', 'tatami', 'hole', 'manual', 'sequin', 'bead', 'cording', 'motif', 'knife']);
 
   function finishDrawing() {
     const pts = state.drawingPts;
     const tool = state.activeTool;
     if (pts.length === 0) return;
+
+    if (tool === 'knife') {
+      performKnifeCut(pts);
+      return;
+    }
 
     if (tool === 'hole') {
       if (pts.length < 3) { toast('Need at least 3 points for a hole'); return; }
@@ -4217,35 +4710,81 @@
       return;
     }
 
-    // Reshape Tool
+    // Smart Reshape Tool
     if (state.activeTool === 'reshape') {
       let obj = state.objects.find((o) => o.id === state.selectedIds[0]);
       if (!obj || obj.locked) {
         const hit = hitTestObject(rawW.x, rawW.y);
-        if (hit) { state.selectedIds = [hit.id]; renderAllUI(); }
+        if (hit) { state.selectedIds = [hit.id]; state.selectedNode = null; renderAllUI(); }
         return;
       }
       const nh = hitTestNode(obj, sx, sy);
       if (nh) {
+        if (nh.kind !== 'angle') state.selectedNode = { kind: nh.kind, holeIdx: nh.holeIdx, index: nh.index };
+        if (e.altKey && nh.kind !== 'angle') {
+          deleteSelectedNode();
+          return;
+        }
         if (e.button === 2 && nh.kind !== 'angle') {
-          // Toggle sharp <-> curve
           pushHistory();
           const pt = nh.kind === 'main' ? obj.points[nh.index] : obj.holes[nh.holeIdx][nh.index];
           pt.curve = !pt.curve;
-          recomputeObject(obj);
           recomputeAll();
-          render();
+          renderAllUI();
           saveAuto();
           return;
         }
         pushHistory();
         state.dragState = { mode: 'node', objId: obj.id, hit: nh };
         canvas.setPointerCapture(e.pointerId);
+        render();
         return;
+      }
+      // Click on edge -> INSERT a new node immediately and drag it!
+      if (e.button === 0) {
+        const eh = hitTestEdge(obj, sx, sy);
+        if (eh) {
+          pushHistory();
+          const newPt = { x: eh.x, y: eh.y, curve: eh.curve };
+          if (eh.kind === 'main') {
+            if (obj.type === 'satin') {
+              // Insert matched pair on opposite rail for balanced satin column
+              const railParity = eh.insertIdx % 2;
+              const prevA = obj.points[eh.insertIdx - 2];
+              const nextA = obj.points[eh.insertIdx];
+              const oppPrev = obj.points[(eh.insertIdx - 2) + (railParity === 0 ? 1 : -1)];
+              const oppNext = obj.points[eh.insertIdx + (railParity === 0 ? 1 : -1)];
+              if (prevA && nextA && oppPrev && oppNext) {
+                const pairStart = Math.floor(eh.insertIdx / 2) * 2;
+                const oppPt = { x: (oppPrev.x + oppNext.x) * 0.5, y: (oppPrev.y + oppNext.y) * 0.5, curve: eh.curve };
+                const pair = railParity === 0 ? [newPt, oppPt] : [oppPt, newPt];
+                obj.points.splice(pairStart, 0, pair[0], pair[1]);
+                const placedIdx = railParity === 0 ? pairStart : pairStart + 1;
+                state.selectedNode = { kind: 'main', index: placedIdx };
+                state.dragState = { mode: 'node', objId: obj.id, hit: { kind: 'main', index: placedIdx } };
+              }
+            } else {
+              obj.points.splice(eh.insertIdx, 0, newPt);
+              state.selectedNode = { kind: 'main', index: eh.insertIdx };
+              state.dragState = { mode: 'node', objId: obj.id, hit: { kind: 'main', index: eh.insertIdx } };
+            }
+          } else if (eh.kind === 'hole' && obj.holes && obj.holes[eh.holeIdx]) {
+            obj.holes[eh.holeIdx].splice(eh.insertIdx, 0, newPt);
+            state.selectedNode = { kind: 'hole', holeIdx: eh.holeIdx, index: eh.insertIdx };
+            state.dragState = { mode: 'node', objId: obj.id, hit: { kind: 'hole', holeIdx: eh.holeIdx, index: eh.insertIdx } };
+          }
+          state.hoverEdge = null;
+          recomputeAll();
+          canvas.setPointerCapture(e.pointerId);
+          renderAllUI();
+          saveAuto();
+          toast('Node added!');
+          return;
+        }
       }
       // Clicked another object? Select it
       const hitObj = hitTestObject(rawW.x, rawW.y);
-      if (hitObj) { state.selectedIds = [hitObj.id]; renderAllUI(); }
+      if (hitObj) { state.selectedIds = [hitObj.id]; state.selectedNode = null; renderAllUI(); }
       return;
     }
 
@@ -4385,6 +4924,18 @@
       return;
     }
 
+    // Live "+" edge hover indicator in Smart Reshape mode
+    if (state.activeTool === 'reshape' && state.selectedIds.length === 1) {
+      const obj = state.objects.find((o) => o.id === state.selectedIds[0]);
+      if (obj && !obj.locked && !hitTestNode(obj, sx, sy)) {
+        state.hoverEdge = hitTestEdge(obj, sx, sy);
+      } else {
+        state.hoverEdge = null;
+      }
+    } else {
+      state.hoverEdge = null;
+    }
+
     render();
   });
 
@@ -4485,6 +5036,9 @@
       else { closeAllModals(); setTool('select'); }
       return;
     }
+    if ((key === 'delete' || key === 'backspace') && state.activeTool === 'reshape' && state.selectedNode) {
+      e.preventDefault(); deleteSelectedNode(); return;
+    }
     if ((key === 'delete' || key === 'backspace') && state.selectedIds.length > 0) {
       e.preventDefault(); deleteSelected(); return;
     }
@@ -4494,7 +5048,7 @@
 
     // Tool shortcuts
     const toolMap = {
-      v: 'select', r: 'reshape', l: 'run', a: 'satin', c: 'satin_border',
+      v: 'select', r: 'reshape', x: 'knife', l: 'run', a: 'satin', c: 'satin_border',
       f: 'tatami', h: 'hole', m: 'manual', q: 'sequin', e: 'bead',
       i: 'cording', u: 'motif', t: 'text',
       o: 'ellipse', b: 'rect', k: 'measure', p: 'pan',
@@ -4577,6 +5131,8 @@
     if (state.activeTool !== tool && state.drawingPts.length > 0) state.drawingPts = [];
     state.activeTool = tool;
     state.measurePts = null;
+    state.hoverEdge = null;
+    if (tool !== 'reshape') state.selectedNode = null;
     document.querySelectorAll('#toolbar .tool-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tool === tool);
     });
@@ -4914,6 +5470,31 @@
       );
       secTop.appendChild(symRow);
 
+      // Knife Split & Smart Reshape quick controls (great for phone + mouse!)
+      if (sel.points && sel.type !== 'text' && sel.type !== 'manual') {
+        const splitRow = document.createElement('div');
+        splitRow.className = 'btn-row';
+        splitRow.append(
+          mkBtn('Split H', () => quickSplitSelected('h')),
+          mkBtn('Split V', () => quickSplitSelected('v')),
+          mkBtn('Knife X', () => setTool('knife')),
+          mkBtn('Rev ⇄', () => reverseObjectDirection(sel)),
+        );
+        secTop.appendChild(splitRow);
+
+        const nodeRow = document.createElement('div');
+        nodeRow.className = 'btn-row';
+        nodeRow.append(
+          mkBtn('Curve All', () => smoothOrSharpenAllNodes(sel, true)),
+          mkBtn('Corner All', () => smoothOrSharpenAllNodes(sel, false)),
+          mkBtn('Reshape (R)', () => setTool('reshape')),
+        );
+        if (state.activeTool === 'reshape' && state.selectedNode) {
+          nodeRow.append(mkBtn('Del Node', deleteSelectedNode, 'danger'));
+        }
+        secTop.appendChild(nodeRow);
+      }
+
       // Update helper
       const patch = (key, value) => {
         pushHistory();
@@ -4975,6 +5556,11 @@
           mkNumInput('Size 2 (mm)', sel.sequinSize2 || 3, 1.8, 12, 0.5, (v) => patch('sequinSize2', v)),
           mkColorInput('Color 2', sel.sequinColor2 || '#e2e8f0', (v) => patch('sequinColor2', v)),
         );
+        const batchSeq = mkBtn('Batch Apply to All Sequins', () => batchApplyDecorStyle(sel));
+        batchSeq.style.gridColumn = 'span 2';
+        const convSeq = mkBtn('Convert → Moti / Bead', () => convertSequinBead(sel));
+        convSeq.style.gridColumn = 'span 2';
+        grid.append(batchSeq, convSeq);
       } else if (sel.type === 'bead') {
         grid.append(
           mkSelectInput('Mode', sel.beadMode || 'path', [['path','Along Path'],['fill','Area Fill'],['wave','Wave Fill']], (v) => patch('beadMode', v)),
@@ -4984,6 +5570,11 @@
           mkColorInput('Bead Color', sel.beadColor || '#f8fafc', (v) => patch('beadColor', v)),
           mkSelectInput('Fix Stitch', sel.beadFix || 'loop', [['loop','Bead Loop'],['v','V-Tack'],['single','Single'],['cross','Cross Lock']], (v) => patch('beadFix', v)),
         );
+        const batchBed = mkBtn('Batch Apply to All Beads', () => batchApplyDecorStyle(sel));
+        batchBed.style.gridColumn = 'span 2';
+        const convBed = mkBtn('Convert → Sequin', () => convertSequinBead(sel));
+        convBed.style.gridColumn = 'span 2';
+        grid.append(batchBed, convBed);
       } else if (sel.type === 'cording') {
         grid.append(
           mkSelectInput('Cord Style', sel.cordStyle || 'chain', [['chain','Chain Stitch'],['braid','Braided Cord'],['zigzag_cord','Zigzag Cord'],['couching','Couching Tack']], (v) => patch('cordStyle', v)),

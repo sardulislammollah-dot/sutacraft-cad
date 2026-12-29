@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sutacraft-cad-v2';
+const CACHE_NAME = 'sutacraft-cad-v3';
 const ASSETS = [
   './',
   './index.html',
